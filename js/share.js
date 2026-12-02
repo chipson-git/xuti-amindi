@@ -70,6 +70,13 @@
     g.font = '500 36px ' + font;
     g.fillText(d.app + '  ·  ' + d.sources, 80, H - 80);
     g.globalAlpha = 1;
+    if (d.site) {
+      // საიტის მისამართი — რომ ვინც სურათს ნახავს, აპი იპოვოს
+      g.font = '700 44px ' + font;
+      g.textAlign = 'right';
+      g.fillText(d.site, W - 80, H - 76);
+      g.textAlign = 'left';
+    }
     return c;
   }
 

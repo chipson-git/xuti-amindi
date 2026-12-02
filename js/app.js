@@ -738,7 +738,9 @@
       }),
       sources: t('sources', { n: c.current.sources }),
       app: t('appName'),
-      text: t('shareText', { place: $('place-name').textContent, t: I.temp(c.current.temp), c: condName(c.current.cond) })
+      site: (window.APP_CONFIG || {}).siteUrl || '',
+      text: t('shareText', { place: $('place-name').textContent, t: I.temp(c.current.temp), c: condName(c.current.cond) }) +
+        ((window.APP_CONFIG || {}).siteUrl ? ' https://' + window.APP_CONFIG.siteUrl : '')
     }).then(function (res) { if (res === 'saved') toast(t('shareSaved')); }, function () { toast(t('shareFail')); });
   }
 
