@@ -3,7 +3,7 @@
  *  - აპის ფაილები მუშაობს ინტერნეტის გარეშეც (პროგნოზები ინახება localStorage-ში, app.js)
  *  - ფონური შემოწმება (Periodic Background Sync): თუ მომდევნო 2 საათში წვიმაა — შეტყობინება
  */
-var CACHE = 'five-weather-v6';
+var CACHE = 'five-weather-v7';
 var CONFIG_CACHE = 'five-weather-config';
 var SHELL = [
   './',
@@ -43,7 +43,8 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  e.respondWith(fetch(e.request).then(function (res) {
+  // cache: 'no-cache' — ბრაუზერის ძველ ასლს არ ვენდობით, სერვერთან ყოველთვის ვამოწმებთ
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (res) {
     var copy = res.clone();
     caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
     return res;

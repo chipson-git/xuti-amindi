@@ -846,7 +846,8 @@
 
   /* ---------- ჩანართები ---------- */
 
-  function mapEnabled() { return (window.APP_CONFIG || {}).mapTab !== false; }
+  // რუკა ჩანს მხოლოდ მაშინ, როცა config.js-ში პირდაპირ ჩართულია
+  function mapEnabled() { return (window.APP_CONFIG || {}).mapTab === true; }
 
   function switchTab(name) {
     if (name === 'map' && !mapEnabled()) name = 'home';
@@ -1016,16 +1017,24 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadAll(false); });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* PWA არასავალდებულოა */ });
+    // ახალი ვერსია გამოვიდა — გვერდს ერთხელ ვაახლებთ, რომ მომხმარებელმა მაშინვე ნახოს
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      reg.update();
+    }).catch(function () { /* PWA არასავალდებულოა */ });
   }
 
   I.apply();
   renderThemeButton();
   // რუკის ჩანართი შეიძლება დროებით გამორთული იყოს (config.js)
-  if (!mapEnabled()) {
-    var mapTabBtn = document.querySelector('[data-tab="map"]');
-    if (mapTabBtn) mapTabBtn.remove();
-  }
+  var mapTabBtn = document.querySelector('[data-tab="map"]');
+  if (mapTabBtn) mapTabBtn.classList.toggle('hidden', !mapEnabled());
   var savedTab = null;
   try { savedTab = sessionStorage.getItem('wx-tab'); } catch (e) { /* */ }
   if (savedTab && savedTab !== 'home' && $('view-' + savedTab)) switchTab(savedTab);
