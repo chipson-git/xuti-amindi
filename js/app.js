@@ -846,7 +846,10 @@
 
   /* ---------- ჩანართები ---------- */
 
+  function mapEnabled() { return (window.APP_CONFIG || {}).mapTab !== false; }
+
   function switchTab(name) {
+    if (name === 'map' && !mapEnabled()) name = 'home';
     state.tab = name;
     ['home', 'map', 'road', 'accuracy'].forEach(function (n) { $('view-' + n).classList.toggle('hidden', n !== name); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) {
@@ -1018,6 +1021,11 @@
 
   I.apply();
   renderThemeButton();
+  // რუკის ჩანართი შეიძლება დროებით გამორთული იყოს (config.js)
+  if (!mapEnabled()) {
+    var mapTabBtn = document.querySelector('[data-tab="map"]');
+    if (mapTabBtn) mapTabBtn.remove();
+  }
   var savedTab = null;
   try { savedTab = sessionStorage.getItem('wx-tab'); } catch (e) { /* */ }
   if (savedTab && savedTab !== 'home' && $('view-' + savedTab)) switchTab(savedTab);

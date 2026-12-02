@@ -6,5 +6,7 @@ window.APP_CONFIG = {
   // დონაციის ბმულები, მაგ.: { label: 'Bank of Georgia', url: 'https://...' }, { label: 'TBC', url: 'https://...' }
   donate: [],
   // ელფოსტა სპონსორებისთვის და შეტყობინებებისთვის
-  contactEmail: ''
+  contactEmail: '',
+  // რუკის (რადარის) ჩანართი: false = დამალულია
+  mapTab: false
 };
