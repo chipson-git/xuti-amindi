@@ -317,14 +317,18 @@
     var det = state.extra.details && state.extra.details.data;
     var now = Date.now();
     var detNext = det ? { hourly: det.hourly.filter(function (r) { return r.t >= now - HOUR && r.t <= now + 48 * HOUR; }), daily: det.daily.filter(function (d) { return dayIndex(d.date) >= 0; }) } : null;
-    return X.alerts(c.hourly48, c.daily, detNext, month);
+    // ყვითელი (მსუბუქი) გაფრთხილება — მხოლოდ მომდევნო 24 საათისთვის; საშიში — 48 საათისთვის
+    return X.alerts(c.hourly48, c.daily, detNext, month).filter(function (a) {
+      if (a.level !== 'yellow') return true;
+      return typeof a.when === 'string' ? dayIndex(a.when) <= 1 : a.when <= now + 24 * HOUR;
+    });
   }
 
   function renderAlerts(c) {
     var list = currentAlerts(c);
     $('alerts').innerHTML = list.map(function (a) {
       return '<div class="alert ' + a.level + '" role="alert"><b>⚠ ' + t('lvl_' + a.level) + ':</b> ' + esc(alertText(a)) +
-        ' <span class="alert-when">· ' + esc(whenLabel(a.when)) + '</span></div>';
+        ' <span class="alert-when">· ' + esc(t('alertWhen', { w: whenLabel(a.when) })) + '</span></div>';
     }).join('');
   }
 

@@ -248,10 +248,17 @@ run('რა ჩავიცვა', () => {
 run('გაფრთხილებები: ქარი, ყინვა, თოვლი, ნისლი', () => {
   const hourly = [{ t: T0, temp: 0, gust: 26, precip: 0.5, cond: 'rain' }];
   const daily = [{ date: '2026-10-28', tmin: -9, tmax: 2, precip: 3 }];
-  const det = { hourly: [{ t: T0, visibility: 150 }], daily: [{ date: '2026-10-28', snowfall: 12 }] };
+  const det = { hourly: [{ t: T0, visibility: 150 }, { t: T0 + H, visibility: 180 }], daily: [{ date: '2026-10-28', snowfall: 12 }] };
   const types = X.alerts(hourly, daily, det, 10).map(a => a.type + ':' + a.level);
   ['wind:red', 'ice:orange', 'frost:orange', 'snow:orange', 'fog:orange'].forEach(x => assert.ok(types.includes(x), x + ' in ' + types));
   assert.strictEqual(X.alerts(hourly, daily, det, 10)[0].level, 'red');
+});
+
+run('ნისლი: ერთსაათიანი ჩავარდნა გაფრთხილებას არ იწვევს', () => {
+  const one = { hourly: [{ t: T0, visibility: 20000 }, { t: T0 + H, visibility: 820 }, { t: T0 + 2 * H, visibility: 20000 }], daily: [] };
+  assert.strictEqual(X.alerts([], [], one, 12).filter(a => a.type === 'fog').length, 0);
+  const two = { hourly: [{ t: T0, visibility: 900 }, { t: T0 + H, visibility: 700 }], daily: [] };
+  assert.strictEqual(X.alerts([], [], two, 12).filter(a => a.type === 'fog')[0].level, 'yellow');
 });
 
 run('საუკეთესო დღე', () => {

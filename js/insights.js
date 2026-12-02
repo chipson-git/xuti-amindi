@@ -96,9 +96,14 @@
       else if (num(d.tmin) && d.tmin <= 0 && month >= 4 && month <= 10) add('frost', 'yellow', d.date, d.tmin);
     });
     if (details && details.hourly) {
-      details.hourly.forEach(function (r) {
-        if (num(r.visibility) && r.visibility < 200) add('fog', 'orange', r.t, r.visibility);
-        else if (num(r.visibility) && r.visibility < 1000) add('fog', 'yellow', r.t, r.visibility);
+      // ნისლი: მოდელის ერთსაათიანი „ჩავარდნა“ ხშირად შემთხვევითია — ვაფრთხილებთ, თუ ზედიზედ 2+ საათია
+      var rows = details.hourly;
+      rows.forEach(function (r, i) {
+        var next = rows[i + 1];
+        if (!next || !num(r.visibility) || !num(next.visibility)) return;
+        var worst = Math.max(r.visibility, next.visibility);
+        if (worst < 200) add('fog', 'orange', r.t, Math.min(r.visibility, next.visibility));
+        else if (worst < 1000) add('fog', 'yellow', r.t, Math.min(r.visibility, next.visibility));
       });
       (details.daily || []).slice(0, 3).forEach(function (d) {
         if (num(d.snowfall) && d.snowfall >= 25) add('snow', 'red', d.date, d.snowfall);
