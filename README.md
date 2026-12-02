@@ -51,7 +51,7 @@ npm start
 
 ## გამოქვეყნება
 
-აპი ქვეყნდება GitHub Pages-ით: <https://chipson-git.github.io/xuti-amindi/>.
+აპი ქვეყნდება GitHub Pages-ით: <https://5amindi.ge/>.
 ტელეფონზე: გახსენი ბმული → ბრაუზერის მენიუ → „მთავარ ეკრანზე დამატება“.
 
 ## პარამეტრები
