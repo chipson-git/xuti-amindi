@@ -15,6 +15,7 @@
   var PREFS_KEY = 'wx-prefs-v1';
   var THEME_KEY = 'wx-theme-v1';
   var YRLOG_KEY = 'wx-yrlog-v1';
+  var GAME_KEY = 'wx-game-v1';
   var CACHE_PREFIX = 'wx-cache-v3:';
 
   // წყაროს ფერი = მისი იდენტობა, ფიქსირებული რიგით. CSS ცვლადებია — ღია და მუქ თემაში თავისი მნიშვნელობა აქვს.
@@ -69,7 +70,11 @@
     if (!c) return '·';
     return night && c.night ? c.night : c.icon;
   }
-  function condName(cond) { return (t('cond') || {})[cond] || '—'; }
+  // ღამით „მზიანი“ არ ჯდება — მოწმენდილ ცას სხვა სახელი აქვს
+  function condName(cond, night) {
+    if (night && cond === 'clear') return t('clearNight');
+    return (t('cond') || {})[cond] || '—';
+  }
   function isNight(ms) {
     var s = A.sunTimes(W.dateKey(ms, state.loc.tz), state.loc.lat, state.loc.lon);
     if (s.polar) return s.polar === 'night';
@@ -198,6 +203,7 @@
   function loadTabData(force) {
     var loc = state.loc;
     if (state.tab === 'road') loadExtra('places', 30, function () { return E.fetchPlaces(get); }, force, 'ge');
+    if (state.tab === 'records') loadExtra('records', 20, function () { return E.fetchRecords(get); }, force, 'ge');
     if (state.tab === 'accuracy') {
       var today = W.dateKey(Date.now(), loc.tz);
       loadExtra('history', 30 * 24 * 60, function () { return E.fetchHistory(loc, get, today); }, false, locKey(1));
@@ -291,6 +297,12 @@
     } else if (state.tab === 'accuracy') {
       renderAccuracy(c);
       renderHistory(c);
+    } else if (state.tab === 'records') {
+      renderRecords();
+    } else if (state.tab === 'game') {
+      renderGame(c);
+    } else if (state.tab === 'date') {
+      renderDateIntro();
     }
     if (window.WeatherNotify) window.WeatherNotify.check(notifyContext(c));
   }
@@ -359,7 +371,7 @@
         '<div class="now-icon" aria-hidden="true">' + condIcon(cur.cond, isNight(Date.now())) + '</div>' +
         '<div>' +
           '<div class="now-temp">' + I.temp(cur.temp) + '</div>' +
-          '<div class="now-cond">' + condName(cur.cond) + '</div>' +
+          '<div class="now-cond">' + condName(cur.cond, isNight(Date.now())) + '</div>' +
           (feels != null ? '<div class="now-feels">' + t('feels', { t: I.temp(feels) }) + '</div>' : '') +
         '</div>' +
       '</div>' +
@@ -453,7 +465,7 @@
       return '<div class="src' + (r.status === 'error' ? ' stale' : '') + '">' + head +
         '<div class="src-main"><span class="src-icon">' + condIcon(d.cond, isNight(Date.now())) + '</span>' +
         '<span class="src-temp">' + I.temp(d.temp) + '</span>' + diffTxt + '</div>' +
-        '<div class="src-cond">' + condName(d.cond) + '</div>' +
+        '<div class="src-cond">' + condName(d.cond, isNight(Date.now())) + '</div>' +
         '<div class="src-meta">☔ ' + I.pct(d.precipProb) + ' · 💨 ' + I.wind(d.wind) + '</div>' +
         '<div class="src-time">' + (r.status === 'error' ? '⚠ ' + esc(r.error) + ' · ' : '') +
           (r.status === 'loading' ? t('updating') + ' · ' : '') + ago(r.at) + '</div>' +
@@ -466,7 +478,7 @@
     $('hourly').innerHTML = c.hourly.map(function (h) {
       return '<div class="hour">' +
         '<div class="hour-t">' + hourLabel(h.t) + '</div>' +
-        '<div class="hour-i" title="' + condName(h.cond) + '">' + condIcon(h.cond, isNight(h.t)) + '</div>' +
+        '<div class="hour-i" title="' + condName(h.cond, isNight(h.t)) + '">' + condIcon(h.cond, isNight(h.t)) + '</div>' +
         '<div class="hour-v">' + I.temp(h.temp) + '</div>' +
         '<div class="hour-p">' + (h.precipProb != null && h.precipProb >= 5 ? '☔ ' + I.pct(h.precipProb) : '&nbsp;') + '</div>' +
         '<div class="hour-w">' + windArrow(h.windDir) + ' ' + (num(h.wind) ? I.wind(h.wind).split(' ')[0] : '') + '</div>' +
@@ -724,16 +736,39 @@
     };
   }
 
-  function doShare() {
+  function siteUrl() { return (window.APP_CONFIG || {}).siteUrl || ''; }
+  function withSite(text) { return text + (siteUrl() ? ' https://' + siteUrl() : ''); }
+
+  // გაზიარება: ჯერ ფორმატს ვარჩევინებთ (პოსტი / სთორი), მერე ვხატავთ სურათს
+  var pendingShare = null;
+  function askShare(build) {
+    pendingShare = build;
+    var dlg = $('share-dlg');
+    dlg.returnValue = '';   // Esc-ით დახურვისას წინა არჩევანი რომ არ გამოიყენოს
+    if (dlg.showModal) dlg.showModal(); else runShare('post');
+  }
+  function runShare(format) {
+    var build = pendingShare;
+    pendingShare = null;
+    if (!build || !format) return;
+    var data = build();
+    if (!data) return;
+    window.WeatherShare.share(data, format).then(function (res) { if (res === 'saved') toast(t('shareSaved')); }, function () { toast(t('shareFail')); });
+  }
+
+  function doShare() { askShare(forecastShareData); }
+
+  function forecastShareData() {
     var c = state.lastCompute || compute();
-    if (!c.current) return;
+    if (!c.current) return null;
     var adv = X.wearAdvice(c.hourly48.slice(0, 12), uvToday());
-    window.WeatherShare.share({
+    return ({
+      headline: t('shareHeadline'),
       place: $('place-name').textContent,
       date: whenLabel(W.dateKey(Date.now(), state.loc.tz)),
       icon: condIcon(c.current.cond, isNight(Date.now())),
       temp: I.temp(c.current.temp),
-      cond: condName(c.current.cond),
+      cond: condName(c.current.cond, isNight(Date.now())),
       feels: t('feels', { t: I.temp(X.feelsLike(c.current.temp, c.current.humidity, c.current.wind)) }),
       range: c.daily[0] ? I.temp(c.daily[0].tmin) + ' / ' + I.temp(c.daily[0].tmax) : '',
       wear: adv ? t('wear_' + adv.layer) : '',
@@ -742,10 +777,296 @@
       }),
       sources: t('sources', { n: c.current.sources }),
       app: t('appName'),
-      site: (window.APP_CONFIG || {}).siteUrl || '',
-      text: t('shareText', { place: $('place-name').textContent, t: I.temp(c.current.temp), c: condName(c.current.cond) }) +
-        ((window.APP_CONFIG || {}).siteUrl ? ' https://' + window.APP_CONFIG.siteUrl : '')
-    }).then(function (res) { if (res === 'saved') toast(t('shareSaved')); }, function () { toast(t('shareFail')); });
+      site: siteUrl(),
+      text: withSite(t('shareText', { place: $('place-name').textContent, t: I.temp(c.current.temp), c: condName(c.current.cond, isNight(Date.now())) }))
+    });
+  }
+
+  /* ---------- რეკორდები: საქართველო ახლა ---------- */
+
+  function cityName(id) { return (t('cities') || {})[id] || id; }
+
+  function recordsTop(rows) {
+    var ok = rows.filter(function (r) { return num(r.temp); });
+    if (!ok.length) return null;
+    function by(f, desc) {
+      return ok.filter(function (r) { return num(f(r)); }).slice().sort(function (a, b) { return desc ? f(b) - f(a) : f(a) - f(b); })[0];
+    }
+    var wet = by(function (r) { return (r.precip || 0) + (r.snow || 0) * 0.7; }, true);
+    return {
+      hot: by(function (r) { return r.temp; }, true),
+      cold: by(function (r) { return r.temp; }, false),
+      wind: by(function (r) { return num(r.gust) ? r.gust : r.wind; }, true),
+      wet: wet && ((wet.precip || 0) > 0.1 || (wet.snow || 0) > 0) ? wet : null
+    };
+  }
+
+  function renderRecords() {
+    var rec = state.extra.records;
+    if (!rec || !rec.data) {
+      $('records-top').innerHTML = '<p class="hint">' + (rec && rec.status === 'error' ? t('recFail') : t('loading')) + '</p>';
+      $('records-list').innerHTML = '';
+      return;
+    }
+    var rows = rec.data;
+    var top = recordsTop(rows);
+    if (!top) { $('records-top').innerHTML = '<p class="hint">' + t('recFail') + '</p>'; return; }
+    function icon(r) { return condIcon(W.fromWmo(r.code), isNight(Date.now())); }
+    $('records-top').innerHTML =
+      tile(t('recHot'), icon(top.hot) + ' ' + I.temp(top.hot.temp), esc(cityName(top.hot.id)), 'warm') +
+      tile(t('recCold'), icon(top.cold) + ' ' + I.temp(top.cold.temp), esc(cityName(top.cold.id)), 'cold') +
+      tile(t('recWind'), '💨 ' + I.wind(num(top.wind.gust) ? top.wind.gust : top.wind.wind), esc(cityName(top.wind.id))) +
+      tile(t('recWet'), top.wet ? '☔ ' + (top.wet.snow > 0 ? I.cm(top.wet.snow) : I.mm(top.wet.precip)) : '—',
+        top.wet ? esc(cityName(top.wet.id)) : t('recDry'));
+    $('records-list').innerHTML = rows.filter(function (r) { return num(r.temp); })
+      .sort(function (a, b) { return b.temp - a.temp; })
+      .map(function (r) {
+        return '<button type="button" class="rec-row" data-city="' + r.id + '"><span class="rec-name">' + esc(cityName(r.id)) +
+          (num(r.elevation) ? '<small>' + t('elev', { x: Math.round(r.elevation) }) + '</small>' : '') + '</span>' +
+          '<span class="rec-icon">' + icon(r) + '</span><span class="rec-temp">' + I.temp(r.temp) + '</span></button>';
+      }).join('');
+  }
+
+  function recordsShareData() {
+    var rec = state.extra.records;
+    var top = rec && rec.data ? recordsTop(rec.data) : null;
+    if (!top) return null;
+    var rows = [
+      { icon: '🔥', left: t('recHot') + ': ' + cityName(top.hot.id), right: I.temp(top.hot.temp) },
+      { icon: '🥶', left: t('recCold') + ': ' + cityName(top.cold.id), right: I.temp(top.cold.temp) },
+      { icon: '💨', left: t('recWind') + ': ' + cityName(top.wind.id), right: I.wind(num(top.wind.gust) ? top.wind.gust : top.wind.wind) }
+    ];
+    if (top.wet) rows.push({ icon: '☔', left: t('recWet') + ': ' + cityName(top.wet.id), right: top.wet.snow > 0 ? I.cm(top.wet.snow) : I.mm(top.wet.precip) });
+    return {
+      kind: 'list', title: t('recShareTitle'), subtitle: whenLabel(Date.now()), rows: rows,
+      app: t('appName'), site: siteUrl(),
+      text: withSite(t('recShareTitle') + ': ' + cityName(top.hot.id) + ' ' + I.temp(top.hot.temp) + ', ' + cityName(top.cold.id) + ' ' + I.temp(top.cold.temp) + '.')
+    };
+  }
+
+  /* ---------- თამაში ---------- */
+
+  var gameDraft = null;   // { tmax, rain } — შენახვამდე
+
+  function gameEntries() { return load(GAME_KEY, []); }
+  function saveGame(list) { save(GAME_KEY, list.slice(-120)); }
+  function tomorrowKey() {
+    var p = W.dateKey(Date.now(), state.loc.tz).split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1)).toISOString().slice(0, 10);
+  }
+  function sameEntryLoc(e) { return Math.abs(e.loc.lat - state.loc.lat) < 0.01 && Math.abs(e.loc.lon - state.loc.lon) < 0.01; }
+
+  function renderGame(c) {
+    var entries = gameEntries();
+    var det = state.extra.details && state.extra.details.data;
+    var today = W.dateKey(Date.now(), state.loc.tz);
+    if (det && window.WeatherGame.resolve(entries, det, state.loc, today)) saveGame(entries);
+
+    var tk = tomorrowKey();
+    var tomorrow = c.daily.filter(function (d) { return d.date === tk; })[0];
+    var existing = entries.filter(function (e) { return e.date === tk && sameEntryLoc(e); })[0];
+    var di = dateInfo(tk);
+    var head = '<p class="game-for">' + esc(t('gameFor', { d: t('weekdays')[di.wd] + ', ' + di.day + ' ' + di.month, place: placeName(state.loc) })) + '</p>';
+    var html;
+    if (existing) {
+      html = head + '<p class="game-saved">' + esc(t('gameSaved', { t: I.temp(existing.tmax), r: existing.rain == null ? '—' : existing.rain ? t('yes') : t('no') })) + '</p>' +
+        '<p class="hint">' + t('gameModelsSaid') + '</p><div class="game-models">' +
+        (num(existing.consensus) ? '<span><b>' + t('gameConsensus') + ' ' + I.temp(existing.consensus) + '</b></span>' : '') +
+        P.SOURCES.filter(function (s) { return num(existing.models[s.id]); }).map(function (s) {
+          return '<span><i class="swatch" style="background:' + COLORS[s.id] + '"></i>' + esc(s.name) + ' ' + I.temp(existing.models[s.id]) + '</span>';
+        }).join('') + '</div>';
+    } else if (!tomorrow || !num(tomorrow.tmax)) {
+      html = head + '<p class="hint">' + t('gameNeedData') + '</p>';
+    } else {
+      if (!gameDraft || gameDraft.date !== tk) gameDraft = { date: tk, tmax: Math.round(c.current && num(c.current.temp) ? c.current.temp : tomorrow.tmax), rain: null };
+      html = head + '<div class="game-form">' +
+        '<div><div class="hint">' + t('gameTempLbl') + '</div><div class="stepper">' +
+          '<button type="button" data-step="-1" aria-label="−">−</button><output id="game-temp">' + I.temp(gameDraft.tmax) + '</output>' +
+          '<button type="button" data-step="1" aria-label="+">+</button></div></div>' +
+        '<div><div class="hint">' + t('gameRainLbl') + '</div><div class="yn">' +
+          '<button type="button" data-rain="1" class="' + (gameDraft.rain === true ? 'active' : '') + '">☔ ' + t('yes') + '</button>' +
+          '<button type="button" data-rain="0" class="' + (gameDraft.rain === false ? 'active' : '') + '">☀ ' + t('no') + '</button></div></div>' +
+        '<button type="button" class="btn" id="game-submit">' + t('gameSubmit') + '</button></div>';
+    }
+    $('game-form').innerHTML = html;
+
+    var st = window.WeatherGame.stats(entries, today);
+    $('game-stats').innerHTML = tile(t('gamePlayed'), String(st.played)) + tile(t('gamePoints'), String(st.points)) +
+      tile(t('gameWins'), String(st.wins)) + tile(t('gameStreak'), '🔥 ' + st.streak);
+
+    var done = entries.slice().reverse().filter(function (e) { return e.date < tk; }).slice(0, 10);
+    $('game-share').classList.toggle('hidden', !done.some(function (e) { return e.result; }));
+    $('game-history').innerHTML = done.length ? done.map(function (e) {
+      var d = dateInfo(e.date);
+      var label = t('weekdays')[d.wd] + ', ' + d.day + ' ' + d.month + ' · ' + esc(e.loc.isDefault ? t('defaultCity') : e.loc.name === '__gps__' ? t('myLocation') : e.loc.name);
+      if (!e.result) return '<div class="game-res"><div class="game-res-h"><span>' + label + '</span></div><div class="game-res-d">' +
+        t('gameYou') + ' ' + I.temp(e.tmax) + ' · ' + t('gamePending') + '</div></div>';
+      var r = e.result;
+      var verdict = r.of && r.beat === r.of ? '<span class="win">' + t('gameBeatAll') + '</span>' :
+        r.beat > 0 ? '<span class="win">' + t('gameBeat', { n: r.beat, of: r.of }) + '</span>' : '<span class="lose">' + t('gameLost') + '</span>';
+      return '<div class="game-res"><div class="game-res-h"><span>' + label + '</span><span>' + t('gamePts', { n: r.points }) + '</span></div>' +
+        '<div class="game-res-d">' + t('gameYou') + ' ' + I.temp(e.tmax) + (e.rain == null ? '' : e.rain ? ' ☔' : ' ☀') + ' · ' +
+          t('gameActual') + ' ' + I.temp(r.actual) + ' ' + (r.rained ? '☔' : '☀') +
+          (r.bestModelErr != null ? ' · ' + t('gameBestModel', { x: I.tempDelta(r.bestModelErr) }) : '') + '</div>' + verdict + '</div>';
+    }).join('') : '<p class="hint">' + t('gameEmpty') + '</p>';
+  }
+
+  function submitGame() {
+    var c = state.lastCompute || compute();
+    var tk = tomorrowKey();
+    var tomorrow = c.daily.filter(function (d) { return d.date === tk; })[0];
+    if (!gameDraft || !tomorrow) return;
+    var models = {};
+    Object.keys(tomorrow.bySource || {}).forEach(function (id) {
+      if (num(tomorrow.bySource[id].tmax)) models[id] = tomorrow.bySource[id].tmax;
+    });
+    var list = gameEntries().filter(function (e) { return !(e.date === tk && sameEntryLoc(e)); });
+    var loc = {};
+    ['name', 'lat', 'lon', 'tz', 'isDefault'].forEach(function (k) { loc[k] = state.loc[k]; });
+    list.push({ date: tk, made: Date.now(), loc: loc, tmax: gameDraft.tmax, rain: gameDraft.rain, models: models, consensus: tomorrow.tmax });
+    saveGame(list);
+    gameDraft = null;
+    renderGame(c);
+  }
+
+  function onGameClick(e) {
+    var b = e.target.closest('button');
+    if (!b || !gameDraft) { if (b && b.id === 'game-submit') submitGame(); return; }
+    if (b.hasAttribute('data-step')) {
+      gameDraft.tmax = Math.max(-40, Math.min(50, gameDraft.tmax + Number(b.getAttribute('data-step'))));
+      $('game-temp').textContent = I.temp(gameDraft.tmax);
+    } else if (b.hasAttribute('data-rain')) {
+      gameDraft.rain = b.getAttribute('data-rain') === '1';
+      Array.prototype.forEach.call($('game-form').querySelectorAll('[data-rain]'), function (x) { x.classList.toggle('active', x === b); });
+    } else if (b.id === 'game-submit') {
+      submitGame();
+    }
+  }
+
+  function gameShareData() {
+    var done = gameEntries().filter(function (e) { return e.result; });
+    var e = done[done.length - 1];
+    if (!e) return null;
+    var r = e.result;
+    var d = dateInfo(e.date);
+    var st = window.WeatherGame.stats(gameEntries(), W.dateKey(Date.now(), state.loc.tz));
+    var verdict = r.of && r.beat === r.of ? t('gameBeatAll') : r.beat > 0 ? t('gameBeat', { n: r.beat, of: r.of }) : t('gameLost');
+    return {
+      kind: 'list', title: t('gameShareTitle'),
+      subtitle: t('gameShareLine', { place: e.loc.isDefault ? t('defaultCity') : e.loc.name, date: d.day + ' ' + d.month }),
+      big: { icon: r.beat > 0 ? '🏆' : '🎯', text: t('gamePts', { n: r.points }), sub: verdict },
+      rows: [
+        { icon: '🙋', left: t('gameYou'), right: I.temp(e.tmax) },
+        { icon: '🌡', left: t('gameActual'), right: I.temp(r.actual) },
+        { icon: '🤖', left: t('gameBestLbl'), right: r.bestModelErr == null ? '—' : '±' + I.tempDelta(r.bestModelErr) },
+        { icon: '🔥', left: t('gameStreak'), right: String(st.streak) }
+      ],
+      app: t('appName'), site: siteUrl(),
+      text: withSite(t('gameShareTitle') + ' — ' + verdict)
+    };
+  }
+
+  /* ---------- ამინდი თარიღზე ---------- */
+
+  function maxArchiveDate() {
+    var p = W.dateKey(Date.now(), state.loc.tz).split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] - 6)).toISOString().slice(0, 10);
+  }
+
+  function renderDateIntro() {
+    $('date-intro').textContent = t('dateIntro', { place: placeName(state.loc) });
+    $('date-input').max = maxArchiveDate();
+    if (state.dateResult && !(Math.abs(state.dateResult.lat - state.loc.lat) < 0.01 && Math.abs(state.dateResult.lon - state.loc.lon) < 0.01)) {
+      state.dateResult = null;
+      $('date-result').innerHTML = '';
+    }
+    if (state.dateResult) renderDateResult();
+  }
+
+  function longDate(dateStr) {
+    var p = dateStr.split('-').map(Number);
+    return p[2] + ' ' + t('months')[p[1] - 1] + ' ' + p[0];
+  }
+
+  function showDate(e) {
+    e.preventDefault();
+    var date = $('date-input').value;
+    var msg = $('date-msg');
+    var max = maxArchiveDate();
+    if (!date || date < '1940-01-01' || date > max) {
+      msg.textContent = t('dateInvalid', { max: max });
+      msg.classList.remove('hidden');
+      return;
+    }
+    msg.textContent = t('dateLoading');
+    msg.classList.remove('hidden');
+    var loc = state.loc;
+    var key = CACHE_PREFIX + 'day:' + locKey(2) + ':' + date;
+    var cached = load(key, null);
+    var p = cached ? Promise.resolve(cached) : E.fetchDay(loc, get, date).then(function (d) { if (d) save(key, d); return d; });
+    p.then(function (d) {
+      if (!d || !num(d.tmax)) throw new Error('empty');
+      msg.classList.add('hidden');
+      state.dateResult = { lat: loc.lat, lon: loc.lon, day: d };
+      // ნორმა ამ კალენდარულ დღეზე (ისტორიის მონაცემებიდან, თუ ჩატვირთულია)
+      var today = W.dateKey(Date.now(), loc.tz);
+      loadExtra('history', 30 * 24 * 60, function () { return E.fetchHistory(loc, get, today); }, false, locKey(1));
+      renderDateResult();
+    }).catch(function () {
+      msg.textContent = t('dateFail');
+      msg.classList.remove('hidden');
+    });
+  }
+
+  function dayNormal(dateStr) {
+    var h = state.extra.history && state.extra.history.data;
+    if (!h) h = (load(CACHE_PREFIX + 'history:' + locKey(1), null) || {}).data;
+    return h && h.days ? h.days[dateStr.slice(5)] : null;
+  }
+
+  function renderDateResult() {
+    var d = state.dateResult && state.dateResult.day;
+    if (!d) return;
+    var cond = W.fromWmo(d.code);
+    var norm = dayNormal(d.date);
+    var cmp = '';
+    if (norm && num(norm.normHi)) {
+      var diff = d.tmax - norm.normHi;
+      cmp = Math.abs(diff) < 1.5 ? t('dateAtNormal') : diff > 0 ? t('dateWarmer', { d: I.tempDelta(diff) }) : t('dateColder', { d: I.tempDelta(diff) });
+    }
+    $('date-result').innerHTML = '<div class="date-card">' +
+      '<div class="date-head"><div><h3>' + esc(longDate(d.date)) + '</h3><div class="hint">' + esc(placeName(state.loc)) + '</div></div>' +
+        '<button type="button" class="icon-btn small" id="date-share" title="' + t('share') + '" aria-label="' + t('share') + '">⇪</button></div>' +
+      '<div class="date-main"><span class="now-icon">' + condIcon(cond) + '</span><div><div class="date-temps">' + I.temp(d.tmin) + ' / ' + I.temp(d.tmax) + '</div>' +
+        '<div class="now-cond">' + condName(cond) + '</div></div></div>' +
+      '<div class="meta">' +
+        '<span class="pill">☔ ' + I.mm(d.precip) + '</span>' +
+        (num(d.snow) && d.snow > 0 ? '<span class="pill">❄ ' + t('dateSnow', { x: I.cm(d.snow) }) + '</span>' : '') +
+        '<span class="pill">💨 ' + I.wind(d.wind) + '</span>' +
+      '</div>' +
+      (cmp ? '<p class="date-cmp">' + cmp + '</p>' : '') +
+      (norm && num(norm.normHi) ? '<p class="hint">' + t('dateNormal', { a: I.temp(norm.normLo), b: I.temp(norm.normHi) }) + '</p>' : '') +
+      '<p class="hint">' + t('dateSource') + '</p></div>';
+  }
+
+  function dateShareData() {
+    var d = state.dateResult && state.dateResult.day;
+    if (!d) return null;
+    var cond = W.fromWmo(d.code);
+    var norm = dayNormal(d.date);
+    var rows = [{ icon: '☔', left: t('thPrecip'), right: I.mm(d.precip) }, { icon: '💨', left: t('thWind'), right: I.wind(d.wind) }];
+    if (num(d.snow) && d.snow > 0) rows.push({ icon: '❄', left: t('dateSnow', { x: '' }).trim(), right: I.cm(d.snow) });
+    var cmp = '';
+    if (norm && num(norm.normHi)) {
+      var diff = d.tmax - norm.normHi;
+      cmp = Math.abs(diff) < 1.5 ? t('dateAtNormal') : diff > 0 ? t('dateWarmer', { d: I.tempDelta(diff) }) : t('dateColder', { d: I.tempDelta(diff) });
+    }
+    return {
+      kind: 'list', title: t('dateShareTitle'), subtitle: longDate(d.date) + ' · ' + placeName(state.loc),
+      big: { icon: condIcon(cond), text: I.temp(d.tmin) + ' / ' + I.temp(d.tmax), sub: condName(cond) },
+      rows: rows, note: cmp, app: t('appName'), site: siteUrl(),
+      text: withSite(t('dateShareTitle') + ' — ' + longDate(d.date) + ', ' + placeName(state.loc) + ': ' + I.temp(d.tmin) + ' / ' + I.temp(d.tmax) + ', ' + condName(cond))
+    };
   }
 
   /* ---------- ძებნა, GPS, ფავორიტები ---------- */
@@ -858,7 +1179,7 @@
   function switchTab(name) {
     if (name === 'map' && !mapEnabled()) name = 'home';
     state.tab = name;
-    ['home', 'map', 'road', 'accuracy'].forEach(function (n) { $('view-' + n).classList.toggle('hidden', n !== name); });
+    ['home', 'map', 'road', 'records', 'game', 'date', 'accuracy'].forEach(function (n) { $('view-' + n).classList.toggle('hidden', n !== name); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-tab') === name);
       b.setAttribute('aria-current', b.getAttribute('data-tab') === name ? 'page' : 'false');
@@ -980,6 +1301,20 @@
   $('gps').addEventListener('click', useGps);
   $('fav-toggle').addEventListener('click', toggleFavorite);
   $('share').addEventListener('click', doShare);
+  $('records-share').addEventListener('click', function () { askShare(recordsShareData); });
+  $('game-share').addEventListener('click', function () { askShare(gameShareData); });
+  $('date-result').addEventListener('click', function (e) { if (e.target.closest('#date-share')) askShare(dateShareData); });
+  $('share-dlg').addEventListener('close', function () { runShare($('share-dlg').returnValue); });
+  $('game-form').addEventListener('click', onGameClick);
+  $('date-form').addEventListener('submit', showDate);
+  $('records-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-city]');
+    if (!b) return;
+    var city = E.CITIES_GE.filter(function (x) { return x.id === b.getAttribute('data-city'); })[0];
+    if (!city) return;
+    switchTab('home');
+    setLocation({ name: cityName(city.id), admin: '', country: t('defaultCountry'), lat: city.lat, lon: city.lon, tz: 'Asia/Tbilisi' });
+  });
   $('support').addEventListener('click', function (e) { if (e.target.id === 'copy-email') copyEmail(); });
   $('favorites').addEventListener('click', function (e) {
     var b = e.target.closest('[data-fav]');

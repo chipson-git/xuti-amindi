@@ -6,6 +6,7 @@ const E = require('../js/extras.js');
 const X = require('../js/insights.js');
 const A = require('../js/astro.js');
 const I = require('../js/i18n.js');
+const G = require('../js/game.js');
 
 const H = W.HOUR;
 const TZ = 'Asia/Tbilisi';
@@ -357,4 +358,53 @@ run('ერთეულები: °F, კმ/სთ, 12-საათიან�
   assert.strictEqual(I.temp(20.4), '20°');
   assert.strictEqual(I.wind(5), '5 მ/წ');
   assert.strictEqual(I.t('feels', { t: '5°' }), 'შეიგრძნობა როგორც 5°');
+});
+
+/* ---------- თამაში ---------- */
+
+run('თამაში: რეალური ამინდი გასული დღისთვის', () => {
+  const day = Date.parse('2026-10-27T20:00:00Z'); // 28 ოქტ 00:00 თბილისში
+  const rows = [...Array(24)].map((_, i) => ({ t: day + i * H, temp: 5 + (i === 14 ? 9 : 0), precip: i < 3 ? 0.3 : 0 }));
+  const a = G.actualFor({ hourly: rows }, '2026-10-28', TZ);
+  assert.deepStrictEqual(a, { tmax: 14, precip: 0.9 });
+  assert.strictEqual(G.actualFor({ hourly: rows.slice(0, 10) }, '2026-10-28', TZ), null); // არასრული დღე
+});
+
+run('თამაში: ქულები და მოდელების დამარცხება', () => {
+  const pred = { tmax: 14, rain: true, models: { a: 12, b: 15, c: 16, d: 14.5, e: 10 }, consensus: 14.5 };
+  const r = G.score(pred, { tmax: 14, precip: 0.9 });
+  assert.strictEqual(r.points, 15);       // 10 ტემპერატურისთვის + 5 წვიმისთვის
+  assert.strictEqual(r.beat, 5);
+  assert.strictEqual(r.beatConsensus, true);
+  const r2 = G.score({ tmax: 20, rain: false, models: { a: 14 } }, { tmax: 14, precip: 2 });
+  assert.deepStrictEqual([r2.points, r2.beat, r2.rainOk], [0, 0, false]);
+});
+
+run('თამაში: შეფასება და სერია', () => {
+  const day = Date.parse('2026-10-27T20:00:00Z');
+  const det = { hourly: [...Array(24)].map((_, i) => ({ t: day + i * H, temp: 10, precip: 0 })) };
+  const loc = { lat: 41.69, lon: 44.83, tz: TZ };
+  const entries = [
+    { date: '2026-10-28', loc, tmax: 11, rain: false, models: { a: 13 } },
+    { date: '2026-10-29', loc, tmax: 9, rain: null, models: {} },
+    { date: '2026-10-27', loc: { lat: 42.5, lon: 41.9, tz: TZ }, tmax: 9, models: {} }
+  ];
+  assert.strictEqual(G.resolve(entries, det, loc, '2026-10-29'), true);
+  assert.strictEqual(entries[0].result.points, 13);
+  assert.strictEqual(entries[1].result, undefined);   // ჯერ არ დამდგარა
+  assert.strictEqual(entries[2].result, undefined);   // სხვა ქალაქი
+  const st = G.stats(entries, '2026-10-29');
+  assert.deepStrictEqual([st.played, st.points, st.streak], [1, 13, 3]);
+  assert.strictEqual(G.stats(entries, '2026-11-02').streak, 0);  // გაწყვეტილი სერია
+});
+
+run('ქალაქის მიმდინარე ამინდი და არქივის დღე', () => {
+  const c = E.parseCityNow({ elevation: 491, current: { temperature_2m: 7.2, weather_code: 3, wind_speed_10m: 2, wind_gusts_10m: 6 },
+    daily: { temperature_2m_max: [10], temperature_2m_min: [2], precipitation_sum: [0.4], snowfall_sum: [0] } });
+  assert.deepStrictEqual([c.temp, c.gust, c.tmax, c.precip, c.elevation], [7.2, 6, 10, 0.4, 491]);
+  const d = E.parseDay({ daily: { time: ['1990-05-12'], temperature_2m_max: [26.1], temperature_2m_min: [13.4],
+    precipitation_sum: [0], snowfall_sum: [0], weather_code: [2], wind_speed_10m_max: [4] } });
+  assert.deepStrictEqual([d.date, d.tmax, d.tmin, d.code], ['1990-05-12', 26.1, 13.4, 2]);
+  assert.strictEqual(E.parseDay({ daily: {} }), null);
+  assert.strictEqual(E.CITIES_GE.length, 20);
 });

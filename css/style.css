@@ -419,3 +419,65 @@ legend { font-weight: 700; font-size: .9rem; padding: 0; margin-bottom: 6px; }
 .sponsor .hint { margin: 2px 0 8px; }
 .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .email { font-weight: 600; word-break: break-all; user-select: all; }
+
+/* ---------- რეკორდები ---------- */
+.rec-list { display: grid; }
+.rec-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; width: 100%;
+  border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left;
+  padding: 9px 2px; cursor: pointer;
+}
+.rec-row:first-child { border-top: 0; }
+.rec-row:hover { background: var(--bg); }
+.rec-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-name small { color: var(--muted); margin-left: 6px; }
+.rec-temp { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
+.rec-icon { font-size: 1.2rem; }
+
+/* ---------- თამაში ---------- */
+.game-form { display: grid; gap: 12px; margin-top: 8px; }
+.game-for { font-weight: 700; }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 1.4rem; cursor: pointer; }
+.stepper output { font-size: 2rem; font-weight: 800; min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.yn { display: flex; gap: 8px; }
+.yn button { flex: 1; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 10px; padding: 9px; font: inherit; cursor: pointer; }
+.yn button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+.game-saved { background: var(--accent-soft); color: var(--accent-text); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.game-models { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.game-models span { background: var(--bg); border-radius: 999px; padding: 3px 10px; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.game-res { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 2px; }
+.game-res:first-child { border-top: 0; }
+.game-res-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.game-res-d { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.game-res .win { color: var(--good); font-weight: 600; font-size: .88rem; }
+.game-res .lose { color: var(--muted); font-size: .88rem; }
+
+/* ---------- თარიღი ---------- */
+.date-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.date-form input {
+  flex: 1; min-width: 0; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+}
+.date-card { margin-top: 14px; display: grid; gap: 8px; }
+.date-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.date-head h3 { margin: 0; font-size: 1.1rem; }
+.date-main { display: flex; align-items: center; gap: 14px; }
+.date-main .now-icon { font-size: 3rem; }
+.date-temps { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.date-cmp { font-weight: 600; margin: 0; }
+
+/* ---------- გაზიარების არჩევანი ---------- */
+.share-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer;
+}
+.share-opt:hover { border-color: var(--accent); }
+.share-shape { display: block; width: 40px; border-radius: 6px; background: linear-gradient(160deg, #2563eb, #1e3a8a); }
+.share-shape.post { height: 50px; }
+.share-shape.story { height: 71px; width: 40px; }
+
+/* ბევრი ჩანართი — ტექსტი ერთ ხაზზე და პატარა */
+.tab span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .tab { font-size: .66rem; padding: 6px 0; } .tab-i { font-size: 1.15rem; } }

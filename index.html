@@ -175,6 +175,59 @@
       </section>
     </div>
 
+    <!-- ================= რეკორდები ================= -->
+    <div class="view stack hidden" id="view-records">
+      <section class="card" aria-labelledby="h-rec">
+        <div class="card-head">
+          <h2 id="h-rec" data-i18n="recTitle">საქართველო ახლა</h2>
+          <button type="button" class="icon-btn small" id="records-share" data-i18n-title="share">⇪</button>
+        </div>
+        <div class="tiles" id="records-top"></div>
+      </section>
+      <section class="card" aria-labelledby="h-rec-all">
+        <h2 id="h-rec-all" data-i18n="recAll">ყველა ქალაქი</h2>
+        <p class="hint" data-i18n="recTap"></p>
+        <div class="rec-list" id="records-list"></div>
+        <p class="hint" data-i18n="recNote"></p>
+      </section>
+    </div>
+
+    <!-- ================= თამაში ================= -->
+    <div class="view stack hidden" id="view-game">
+      <section class="card" aria-labelledby="h-game">
+        <h2 id="h-game" data-i18n="gameTitle">შენ თუ მოდელები?</h2>
+        <p class="hint" data-i18n="gameIntro"></p>
+        <div id="game-form"></div>
+      </section>
+      <section class="card" aria-labelledby="h-game-stats">
+        <h2 id="h-game-stats" data-i18n="gameStats">შენი სტატისტიკა</h2>
+        <div class="tiles" id="game-stats"></div>
+      </section>
+      <section class="card" aria-labelledby="h-game-hist">
+        <div class="card-head">
+          <h2 id="h-game-hist" data-i18n="gameHistory">შედეგები</h2>
+          <button type="button" class="icon-btn small hidden" id="game-share" data-i18n-title="gameShare">⇪</button>
+        </div>
+        <div id="game-history"></div>
+        <p class="hint" data-i18n="gameHow"></p>
+      </section>
+    </div>
+
+    <!-- ================= ამინდი თარიღზე ================= -->
+    <div class="view stack hidden" id="view-date">
+      <section class="card" aria-labelledby="h-date">
+        <h2 id="h-date" data-i18n="dateTitle">რა ამინდი იყო ამ დღეს?</h2>
+        <p class="hint" id="date-intro"></p>
+        <form class="date-form" id="date-form">
+          <label for="date-input" class="sr-only" data-i18n="dateLbl">თარიღი</label>
+          <input type="date" id="date-input" min="1940-01-01" required>
+          <button type="submit" class="btn" data-i18n="dateShow">ნახვა</button>
+        </form>
+        <p class="hint hidden" id="date-msg"></p>
+        <div id="date-result"></div>
+      </section>
+    </div>
+
     <!-- ================= სიზუსტე და ისტორია ================= -->
     <div class="view stack hidden" id="view-accuracy">
       <section class="card" aria-labelledby="h-acc">
@@ -195,6 +248,9 @@
     <button type="button" class="tab active" data-tab="home"><span class="tab-i">☀</span><span data-i18n="tabHome">ამინდი</span></button>
     <button type="button" class="tab hidden" data-tab="map"><span class="tab-i">🗺</span><span data-i18n="tabMap">რუკა</span></button>
     <button type="button" class="tab" data-tab="road"><span class="tab-i">⛰</span><span data-i18n="tabRoad">გზა და მთა</span></button>
+    <button type="button" class="tab" data-tab="records"><span class="tab-i">🏆</span><span data-i18n="tabRecords">რეკორდები</span></button>
+    <button type="button" class="tab" data-tab="game"><span class="tab-i">🎲</span><span data-i18n="tabGame">თამაში</span></button>
+    <button type="button" class="tab" data-tab="date"><span class="tab-i">🎂</span><span data-i18n="tabDate">თარიღი</span></button>
     <button type="button" class="tab" data-tab="accuracy"><span class="tab-i">🎯</span><span data-i18n="tabAccuracy">სიზუსტე</span></button>
   </nav>
 
@@ -247,6 +303,19 @@
     </form>
   </dialog>
 
+  <dialog id="share-dlg" aria-labelledby="h-share">
+    <form method="dialog">
+      <div class="dialog-head">
+        <h2 id="h-share" data-i18n="shareChoose">როგორ გავაზიაროთ?</h2>
+        <button type="submit" value="" class="icon-btn small" data-i18n-title="close">✕</button>
+      </div>
+      <div class="share-opts">
+        <button type="submit" value="post" class="share-opt"><span class="share-shape post"></span><span data-i18n="sharePost">პოსტი</span></button>
+        <button type="submit" value="story" class="share-opt"><span class="share-shape story"></span><span data-i18n="shareStory">სთორი</span></button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast hidden" id="toast" role="status"></div>
 
   <script src="js/config.js"></script>
@@ -255,6 +324,7 @@
   <script src="js/providers.js"></script>
   <script src="js/extras.js"></script>
   <script src="js/insights.js"></script>
+  <script src="js/game.js"></script>
   <script src="js/astro.js"></script>
   <script src="js/chart.js"></script>
   <script src="js/map.js"></script>

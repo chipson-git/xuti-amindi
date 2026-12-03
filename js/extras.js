@@ -48,7 +48,7 @@
   function fetchDetails(loc, get) {
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + r4(loc.lat) + '&longitude=' + r4(loc.lon) +
       '&hourly=' + Object.keys(DETAIL_FIELDS).map(function (k) { return DETAIL_FIELDS[k]; }).join(',') +
-      '&daily=snowfall_sum&past_days=1&forecast_days=7&wind_speed_unit=ms&timezone=auto&timeformat=unixtime';
+      '&daily=snowfall_sum&past_days=3&forecast_days=7&wind_speed_unit=ms&timezone=auto&timeformat=unixtime';
     return get(url).then(parseDetails);
   }
 
@@ -221,6 +221,66 @@
     });
   }
 
+  /* ---------- records: საქართველოს ქალაქები ერთი მოთხოვნით ---------- */
+
+  var CITIES_GE = [
+    { id: 'tbilisi', lat: 41.6941, lon: 44.8337 }, { id: 'batumi', lat: 41.6168, lon: 41.6367 },
+    { id: 'kutaisi', lat: 42.2679, lon: 42.6946 }, { id: 'rustavi', lat: 41.5495, lon: 44.9932 },
+    { id: 'zugdidi', lat: 42.5088, lon: 41.8709 }, { id: 'gori', lat: 41.9847, lon: 44.1158 },
+    { id: 'poti', lat: 42.1462, lon: 41.6720 }, { id: 'telavi', lat: 41.9198, lon: 45.4731 },
+    { id: 'akhaltsikhe', lat: 41.6390, lon: 42.9826 }, { id: 'ozurgeti', lat: 41.9244, lon: 42.0069 },
+    { id: 'zestaponi', lat: 42.1100, lon: 43.0525 }, { id: 'sighnaghi', lat: 41.6197, lon: 45.9217 },
+    { id: 'ambrolauri', lat: 42.5208, lon: 43.1500 }, { id: 'borjomi', lat: 41.8389, lon: 43.3792 },
+    { id: 'mestia', lat: 43.0453, lon: 42.7297 }, { id: 'stepantsminda', lat: 42.6567, lon: 44.6433 },
+    { id: 'gudauri', lat: 42.4776, lon: 44.4790 }, { id: 'bakuriani', lat: 41.7497, lon: 43.5328 },
+    { id: 'akhalkalaki', lat: 41.4053, lon: 43.4861 }, { id: 'kobuleti', lat: 41.8214, lon: 41.7792 }
+  ];
+
+  function parseCityNow(json) {
+    var c = json.current || {}, d = json.daily || {};
+    return {
+      temp: num(c.temperature_2m), code: num(c.weather_code), wind: num(c.wind_speed_10m), gust: num(c.wind_gusts_10m),
+      tmax: at(d.temperature_2m_max, 0), tmin: at(d.temperature_2m_min, 0),
+      precip: at(d.precipitation_sum, 0), snow: at(d.snowfall_sum, 0), elevation: num(json.elevation)
+    };
+  }
+
+  function fetchRecords(get) {
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CITIES_GE.map(function (p) { return p.lat; }).join(',') +
+      '&longitude=' + CITIES_GE.map(function (p) { return p.lon; }).join(',') +
+      '&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m' +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum' +
+      '&forecast_days=1&wind_speed_unit=ms&timezone=Asia%2FTbilisi&timeformat=unixtime';
+    return get(url).then(function (json) {
+      var list = Array.isArray(json) ? json : [json];
+      return CITIES_GE.map(function (p, i) {
+        var r = list[i] ? parseCityNow(list[i]) : {};
+        r.id = p.id; r.lat = p.lat; r.lon = p.lon;
+        return r;
+      });
+    });
+  }
+
+  /* ---------- ამინდი კონკრეტულ დღეს (1940 წლიდან, ERA5) ---------- */
+
+  function parseDay(json) {
+    var d = json.daily || {};
+    if (!d.time || !d.time.length) return null;
+    return {
+      date: d.time[0], tmax: at(d.temperature_2m_max, 0), tmin: at(d.temperature_2m_min, 0),
+      precip: at(d.precipitation_sum, 0), snow: at(d.snowfall_sum, 0), code: at(d.weather_code, 0),
+      wind: at(d.wind_speed_10m_max, 0)
+    };
+  }
+
+  function fetchDay(loc, get, date) {
+    var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + r4(loc.lat) + '&longitude=' + r4(loc.lon) +
+      '&start_date=' + date + '&end_date=' + date +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,weather_code,wind_speed_10m_max' +
+      '&wind_speed_unit=ms&timezone=auto';
+    return get(url).then(parseDay);
+  }
+
   /* ---------- radar ---------- */
 
   function fetchRadar(get) {
@@ -234,7 +294,8 @@
   }
 
   var api = {
-    PASSES: PASSES, RESORTS: RESORTS, ACCURACY_MODELS: ACCURACY_MODELS,
+    PASSES: PASSES, RESORTS: RESORTS, ACCURACY_MODELS: ACCURACY_MODELS, CITIES_GE: CITIES_GE,
+    parseCityNow: parseCityNow, parseDay: parseDay, fetchRecords: fetchRecords, fetchDay: fetchDay,
     parseDetails: parseDetails, parseAir: parseAir, parsePlace: parsePlace, buildHistory: buildHistory,
     parsePrevious: parsePrevious, scoreAccuracy: scoreAccuracy, weightsFrom: weightsFrom,
     fetchDetails: fetchDetails, fetchAir: fetchAir, fetchPlaces: fetchPlaces, fetchHistory: fetchHistory,
