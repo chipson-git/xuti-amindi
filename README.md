@@ -58,3 +58,19 @@ npm start
 
 დონაციის ბმულები და სპონსორებისთვის ელფოსტა იწერება ფაილში [`js/config.js`](js/config.js).
 სანამ ცარიელია, „დაგვიჭირე მხარი“ ბლოკი არ ჩანს.
+
+## გვერდები და SEO
+
+`index.html` და ადგილების გვერდები **ავტომატურად იქმნება** — ხელით ნუ შეცვლი. ცვლილებები გააკეთე
+`template.html`-ში და მერე გაუშვი:
+
+```bash
+npm run pages
+```
+
+ეს ქმნის მთავარ გვერდს და 62 ადგილის გვერდს სამ ენაზე (`/batumi/`, `/en/batumi/`, `/ru/batumi/`),
+`sitemap.xml`-სა და `robots.txt`-ს. `npm test` ამოწმებს, რომ გვერდები `template.html`-თან შესაბამისობაშია.
+
+- ადგილების სია: `data/places.json`
+- კლიმატის საშუალოები: `data/climate.json` — განახლება: `NODE_USE_ENV_PROXY=1 node tools/climate.js`
+  (NASA POWER 2001–2025, დაზუსტებული Open-Meteo ERA5-ის 2024–2025 წლების მონაცემით)

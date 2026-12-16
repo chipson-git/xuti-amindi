@@ -1,0 +1,404 @@
+<!doctype html>
+<!-- ავტომატურად შექმნილია: node tools/pages.js (template.html-იდან) — ხელით ნუ შეცვლი -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Прогноз погоды в Местиа: почасовой и на 7 дней, пять источников (yr.no, ECMWF, GFS, ICON, UK Met Office) и их общий итог. Климат: август ~23°, январь ~-11°.">
+  <title>Погода в Местиа, Грузия — 5 прогнозов сразу | Пять погод</title>
+  <link rel="canonical" href="https://5amindi.ge/ru/mestia/">
+  <link rel="alternate" hreflang="ka" href="https://5amindi.ge/mestia/">
+  <link rel="alternate" hreflang="en" href="https://5amindi.ge/en/mestia/">
+  <link rel="alternate" hreflang="ru" href="https://5amindi.ge/ru/mestia/">
+  <link rel="alternate" hreflang="x-default" href="https://5amindi.ge/mestia/">
+  <!-- ბმულის გაზიარებისას (Facebook, Messenger, Viber) ნაჩვენები ბარათი -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://5amindi.ge/ru/mestia/">
+  <meta property="og:site_name" content="Пять погод">
+  <meta property="og:title" content="Погода в Местиа, Грузия — 5 прогнозов сразу | Пять погод">
+  <meta property="og:description" content="Прогноз погоды в Местиа: почасовой и на 7 дней, пять источников (yr.no, ECMWF, GFS, ICON, UK Met Office) и их общий итог. Климат: август ~23°, январь ~-11°.">
+  <meta property="og:image" content="https://5amindi.ge/icons/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Пять погод","alternateName":"5amindi","url":"https://5amindi.ge/ru/","description":"Прогноз погоды в Грузии: пять источников (yr.no, ECMWF, GFS, ICON, UK Met Office) и их общий итог.","applicationCategory":"WeatherApplication","operatingSystem":"Android, iOS, Windows, macOS","inLanguage":"ru","image":"https://5amindi.ge/icons/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"GEL"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Какая сейчас погода в Местиа?","acceptedAnswer":{"@type":"Answer","text":"Текущая погода и прогноз — вверху этой страницы: общий итог пяти источников, почасово и на 7 дней, с предупреждениями и советом, что надеть."}},{"@type":"Question","name":"Какой самый тёплый месяц в Местиа?","acceptedAnswer":{"@type":"Answer","text":"Август: средний максимум 23°, средний минимум 12°."}},{"@type":"Question","name":"Насколько холодно в Местиа зимой?","acceptedAnswer":{"@type":"Answer","text":"Самый холодный месяц — январь: средний минимум -11°, максимум 1°. Снег обычно бывает в период: ноябрь–апрель."}},{"@type":"Question","name":"Когда лучше ехать в Местиа?","acceptedAnswer":{"@type":"Answer","text":"Горнолыжный сезон: декабрь–февраль. Самые приятные месяцы для прогулок: июнь–сентябрь."}},{"@type":"Question","name":"Насколько точен прогноз?","acceptedAnswer":{"@type":"Answer","text":"Это общий итог пяти независимых источников: медиана для температуры и большинство голосов для типа погоды. Во вкладке «Точность» видно, какой источник был точнее всего за последние 7 дней."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://5amindi.ge/ru/"},{"@type":"ListItem","position":2,"name":"Местиа","item":"https://5amindi.ge/ru/mestia/"}]}</script>
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+  <link rel="preconnect" href="https://api.met.no" crossorigin>
+  <link rel="dns-prefetch" href="https://air-quality-api.open-meteo.com">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ხუთი ამინდი">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // არჩეული თემა ვრთავთ ხატვამდე, რომ ეკრანი არ „აციმციმდეს“
+    try { var t = localStorage.getItem('wx-theme-v1'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <img class="logo" src="icons/icon.svg" width="40" height="40" alt="">
+      <div class="top-text">
+        <p class="brand" data-i18n="appName">Пять погод</p>
+        <p class="sub" data-i18n="appSub">5 прогнозов и их общий итог</p>
+      </div>
+      <button type="button" class="icon-btn" id="theme-toggle" title="მუქი თემა" aria-label="მუქი თემა">☾</button>
+      <button type="button" class="icon-btn" id="refresh" data-i18n-title="refresh" title="Обновить" aria-label="Обновить">↻</button>
+      <button type="button" class="icon-btn" id="open-settings" data-i18n-title="settings" title="Настройки" aria-label="Настройки">⚙</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= ამინდი ================= -->
+    <div class="view stack" id="view-home">
+
+      <section class="card" aria-label="search">
+        <form class="search" id="search-form" autocomplete="off">
+          <label for="search-input" class="sr-only" data-i18n="search">Найти</label>
+          <input type="search" id="search-input" data-i18n-ph="searchPh" placeholder="Поиск города, напр. Батуми" enterkeyhint="search">
+          <button type="submit" class="btn" data-i18n="search">Найти</button>
+          <button type="button" class="btn ghost" id="gps" data-i18n-title="myLocation">📍</button>
+        </form>
+        <ul class="results hidden" id="search-results"></ul>
+        <p class="hint hidden" id="search-msg"></p>
+        <div class="chips" id="favorites"></div>
+      </section>
+
+      <section class="card hero" aria-labelledby="place-name">
+        <div class="hero-head">
+          <div>
+            <h1 id="place-name">Местиа</h1>
+            <p class="hint" id="place-meta"></p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="icon-btn small" id="share" data-i18n-title="share">⇪</button>
+            <button type="button" class="star" id="fav-toggle" aria-pressed="false">☆</button>
+          </div>
+        </div>
+        <div class="hero-body" id="hero"></div>
+      </section>
+
+      <div id="alerts" class="alerts"></div>
+
+      <section class="card" id="wear-card" aria-labelledby="h-wear">
+        <h2 id="h-wear" data-i18n="wearTitle">Что надеть</h2>
+        <div id="wear"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-details">
+        <h2 id="h-details" data-i18n="detailsTitle">Подробности дня</h2>
+        <div class="tiles" id="today"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-sources">
+        <h2 id="h-sources" data-i18n="sourcesNow">Источники сейчас</h2>
+        <div class="sources" id="sources"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-hourly">
+        <h2 id="h-hourly"><span data-i18n="next24">Ближайшие 24 часа</span> <span class="tag" data-i18n="consensus">Общий</span></h2>
+        <div class="hourly" id="hourly" tabindex="0"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-chart">
+        <div class="card-head">
+          <h2 id="h-chart" data-i18n="tempCompare">Сравнение температуры</h2>
+          <div class="seg" role="tablist">
+            <button type="button" class="seg-btn active" data-chart="hourly" role="tab" data-i18n="chart24">24 часа</button>
+            <button type="button" class="seg-btn" data-chart="daily" role="tab" data-i18n="chart7">7 дней (макс.)</button>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-daily">
+        <h2 id="h-daily"><span data-i18n="days7">7 дней</span> <span class="tag" data-i18n="consensus">Общий</span></h2>
+        <p class="hint" data-i18n="dayHint">Нажмите на день, чтобы увидеть прогноз каждого источника.</p>
+        <div class="daily" id="daily"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-best">
+        <h2 id="h-best" data-i18n="bestTitle">Лучший день на неделе</h2>
+        <div class="best" id="best"></div>
+      </section>
+
+      <section class="card support hidden" id="support-card" aria-labelledby="h-support">
+        <h2 id="h-support" data-i18n="supportTitle">Поддержите нас</h2>
+        <div id="support"></div>
+      </section>
+
+      <section class="card place-info" aria-labelledby="h-place-info">
+        <h2 id="h-place-info">Погода и климат: Местиа</h2>
+        <p class="lead">Местиа находится в Сванетии, примерно на высоте 1410 м над уровнем моря. Это горное место: зима холодная и снежная, лето прохладное. Самый тёплый месяц — август (средний максимум 23°), самый холодный — январь (средний минимум -11°). В среднем за год выпадает 1454 мм осадков, больше всего — в октябре. Снег обычно выпадает в период: ноябрь–апрель. На этой странице — почасовой и 7-дневный прогноз погоды в Местиа от пяти источников (yr.no, ECMWF, GFS, ICON, UK Met Office) и их общий итог.</p>
+        <h3>Климат по месяцам: Местиа</h3>
+        <div class="table-wrap">
+          <table class="climate">
+            <thead><tr><th>Месяц</th><th>Макс.</th><th>Мин.</th><th>Осадки</th><th>День</th></tr></thead>
+            <tbody>
+            <tr class="hl"><td>Январь</td><td>1°</td><td>-11°</td><td>120 мм</td><td>9:21</td></tr>
+            <tr><td>Февраль</td><td>2°</td><td>-10°</td><td>99 мм</td><td>10:32</td></tr>
+            <tr><td>Март</td><td>6°</td><td>-7°</td><td>143 мм</td><td>11:52</td></tr>
+            <tr><td>Апрель</td><td>9°</td><td>-2°</td><td>105 мм</td><td>13:23</td></tr>
+            <tr><td>Май</td><td>14°</td><td>4°</td><td>119 мм</td><td>14:39</td></tr>
+            <tr><td>Июнь</td><td>19°</td><td>8°</td><td>122 мм</td><td>15:21</td></tr>
+            <tr><td>Июль</td><td>23°</td><td>11°</td><td>103 мм</td><td>15:04</td></tr>
+            <tr class="hl"><td>Август</td><td>23°</td><td>12°</td><td>94 мм</td><td>13:59</td></tr>
+            <tr><td>Сентябрь</td><td>19°</td><td>7°</td><td>135 мм</td><td>12:33</td></tr>
+            <tr><td>Октябрь</td><td>13°</td><td>3°</td><td>149 мм</td><td>11:06</td></tr>
+            <tr><td>Ноябрь</td><td>6°</td><td>-7°</td><td>142 мм</td><td>9:45</td></tr>
+            <tr><td>Декабрь</td><td>2°</td><td>-10°</td><td>123 мм</td><td>9:02</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Макс./Мин. — средняя дневная максимальная и минимальная температура; День — продолжительность светового дня 15-го числа. Приблизительные средние за 2001–2025 годы: NASA POWER, уточнённые местными данными Open-Meteo (ERA5).</p>
+        <h3>Частые вопросы</h3>
+        <div class="faq">
+          <details><summary>Какая сейчас погода в Местиа?</summary><p>Текущая погода и прогноз — вверху этой страницы: общий итог пяти источников, почасово и на 7 дней, с предупреждениями и советом, что надеть.</p></details>
+          <details><summary>Какой самый тёплый месяц в Местиа?</summary><p>Август: средний максимум 23°, средний минимум 12°.</p></details>
+          <details><summary>Насколько холодно в Местиа зимой?</summary><p>Самый холодный месяц — январь: средний минимум -11°, максимум 1°. Снег обычно бывает в период: ноябрь–апрель.</p></details>
+          <details><summary>Когда лучше ехать в Местиа?</summary><p>Горнолыжный сезон: декабрь–февраль. Самые приятные месяцы для прогулок: июнь–сентябрь.</p></details>
+          <details><summary>Насколько точен прогноз?</summary><p>Это общий итог пяти независимых источников: медиана для температуры и большинство голосов для типа погоды. Во вкладке «Точность» видно, какой источник был точнее всего за последние 7 дней.</p></details>
+        </div>
+      </section>
+
+      <section class="card how">
+        <h2 data-i18n="howTitle">Как считается общий прогноз</h2>
+        <ul>
+          <li data-i18n="how1"><b>Источники</b> — прогноз yr.no и четыре ведущие мировые модели погоды: европейская (ECMWF), американская (GFS), немецкая (ICON) и британская (UK Met Office). Все бесплатные, без ключей.</li>
+          <li data-i18n="how2"><b>Температура, ветер, количество осадков</b> — медиана, поэтому один выброс не портит результат. С «взвешиванием по точности» точные источники весят больше в температуре.</li>
+          <li data-i18n="how3"><b>Тип погоды</b> (солнечно, дождь…) — большинство голосов.</li>
+          <li data-i18n="how4"><b>Вероятность осадков</b> — среднее арифметическое.</li>
+          <li data-i18n="how5"><b>Согласие</b> — высокое, если температуры отличаются ≤2° (≤3° по дням) и ¾+ источников согласны; среднее — ≤4° (≤6°) и половина; иначе низкое.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- ================= რუკა ================= -->
+    <div class="view stack hidden" id="view-map">
+      <section class="card map-card" aria-labelledby="h-map">
+        <div class="card-head">
+          <h2 id="h-map" data-i18n="mapTitle">Радар осадков</h2>
+          <div class="seg" role="tablist">
+            <button type="button" class="seg-btn active" data-layer="radar" role="tab" data-i18n="radar">Радар</button>
+            <button type="button" class="seg-btn" data-layer="satellite" role="tab" data-i18n="satellite">Спутник</button>
+          </div>
+        </div>
+        <div class="map" id="map"></div>
+        <div class="map-controls">
+          <button type="button" class="btn ghost" id="map-play" data-i18n="play">Воспроизвести</button>
+          <input type="range" id="map-frame" min="0" max="0" value="0" aria-label="time">
+          <span class="map-time" id="map-time">—</span>
+        </div>
+        <p class="hint" data-i18n="mapNote">Радар показывает осадки за последние ~2 часа. Над частью Грузии покрытие радаром слабое — пустая карта не всегда значит, что дождя нет.</p>
+      </section>
+    </div>
+
+    <!-- ================= გზა და მთა ================= -->
+    <div class="view stack hidden" id="view-road">
+      <section class="card" aria-labelledby="h-road">
+        <h2 id="h-road" data-i18n="roadTitle">Для водителей — ближайшие 12 часов</h2>
+        <div id="road"></div>
+      </section>
+      <section class="card" aria-labelledby="h-passes">
+        <h2 id="h-passes" data-i18n="passesTitle">Горные перевалы — ближайшие 24 часа</h2>
+        <div class="places" id="passes"></div>
+        <p class="hint" data-i18n="passNote">Это прогноз погоды, а не официальный статус дороги. О закрытии дорог сообщает Департамент автомобильных дорог Грузии.</p>
+      </section>
+      <section class="card" aria-labelledby="h-mountain">
+        <h2 id="h-mountain" data-i18n="mountainTitle">Горный режим</h2>
+        <div id="mountain"></div>
+      </section>
+      <section class="card" aria-labelledby="h-resorts">
+        <h2 id="h-resorts" data-i18n="resortsTitle">Горнолыжные курорты — 3 дня</h2>
+        <div class="places" id="resorts"></div>
+      </section>
+    </div>
+
+    <!-- ================= რეკორდები ================= -->
+    <div class="view stack hidden" id="view-records">
+      <section class="card" aria-labelledby="h-rec">
+        <div class="card-head">
+          <h2 id="h-rec" data-i18n="recTitle">Грузия сейчас</h2>
+          <button type="button" class="icon-btn small" id="records-share" data-i18n-title="share">⇪</button>
+        </div>
+        <div class="tiles" id="records-top"></div>
+      </section>
+      <section class="card" aria-labelledby="h-rec-all">
+        <h2 id="h-rec-all" data-i18n="recAll">Все города</h2>
+        <p class="hint" data-i18n="recTap">Нажмите на город, чтобы увидеть его полный прогноз.</p>
+        <div class="rec-list" id="records-list"></div>
+        <p class="hint" data-i18n="recNote">Данные: Open-Meteo, одна (лучшая доступная) модель на город.</p>
+      </section>
+    </div>
+
+    <!-- ================= თამაში ================= -->
+    <div class="view stack hidden" id="view-game">
+      <section class="card" aria-labelledby="h-game">
+        <h2 id="h-game" data-i18n="gameTitle">Вы против моделей</h2>
+        <p class="hint" data-i18n="gameIntro">Угадайте завтрашнюю максимальную температуру и будет ли дождь. Завтра узнаете, обыграли ли вы пять моделей.</p>
+        <div id="game-form"></div>
+      </section>
+      <section class="card" aria-labelledby="h-game-stats">
+        <h2 id="h-game-stats" data-i18n="gameStats">Ваша статистика</h2>
+        <div class="tiles" id="game-stats"></div>
+      </section>
+      <section class="card" aria-labelledby="h-game-hist">
+        <div class="card-head">
+          <h2 id="h-game-hist" data-i18n="gameHistory">Результаты</h2>
+          <button type="button" class="icon-btn small hidden" id="game-share" data-i18n-title="gameShare">⇪</button>
+        </div>
+        <div id="game-history"></div>
+        <p class="hint" data-i18n="gameHow">Очки: до 10 за температуру (−2 за каждый 1° ошибки) и +5 за верно угаданный дождь. «Фактически» — анализ погоды в вашем месте.</p>
+      </section>
+    </div>
+
+    <!-- ================= ამინდი თარიღზე ================= -->
+    <div class="view stack hidden" id="view-date">
+      <section class="card" aria-labelledby="h-date">
+        <h2 id="h-date" data-i18n="dateTitle">Какая погода была в этот день?</h2>
+        <p class="hint" id="date-intro"></p>
+        <form class="date-form" id="date-form">
+          <label for="date-input" class="sr-only" data-i18n="dateLbl">Дата</label>
+          <input type="date" id="date-input" min="1940-01-01" required>
+          <button type="submit" class="btn" data-i18n="dateShow">Показать</button>
+        </form>
+        <p class="hint hidden" id="date-msg"></p>
+        <div id="date-result"></div>
+      </section>
+    </div>
+
+    <!-- ================= სიზუსტე და ისტორია ================= -->
+    <div class="view stack hidden" id="view-accuracy">
+      <section class="card" aria-labelledby="h-acc">
+        <h2 id="h-acc" data-i18n="accTitle">Какой источник здесь точнее всего</h2>
+        <p class="hint" data-i18n="accIntro">За последние 7 дней «завтрашний» прогноз каждого источника сравнили с фактической температурой (медиана анализов всех моделей).</p>
+        <div id="accuracy"></div>
+      </section>
+      <section class="card" aria-labelledby="h-hist">
+        <h2 id="h-hist" data-i18n="histTitle">История: этот день в прошлые годы</h2>
+        <div id="history"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap foot">
+    <nav class="cities-nav" aria-labelledby="h-cities">
+      <h2 id="h-cities">Погода в городах и на курортах</h2>
+        <p><b>Тбилиси:</b> <a href="/ru/tbilisi/" data-city-link="tbilisi">Тбилиси</a></p>
+        <p><b>Аджария:</b> <a href="/ru/batumi/" data-city-link="batumi">Батуми</a> <a href="/ru/kobuleti/" data-city-link="kobuleti">Кобулети</a> <a href="/ru/khulo/" data-city-link="khulo">Хуло</a> <a href="/ru/gonio/" data-city-link="gonio">Гонио</a> <a href="/ru/sarpi/" data-city-link="sarpi">Сарпи</a> <a href="/ru/kvariati/" data-city-link="kvariati">Квариати</a> <a href="/ru/chakvi/" data-city-link="chakvi">Чакви</a> <a href="/ru/tsikhisdziri/" data-city-link="tsikhisdziri">Цихисдзири</a> <a href="/ru/goderdzi/" data-city-link="goderdzi">Годердзи</a></p>
+        <p><b>Гурия:</b> <a href="/ru/ozurgeti/" data-city-link="ozurgeti">Озургети</a> <a href="/ru/lanchkhuti/" data-city-link="lanchkhuti">Ланчхути</a> <a href="/ru/ureki/" data-city-link="ureki">Уреки</a> <a href="/ru/shekvetili/" data-city-link="shekvetili">Шекветили</a> <a href="/ru/grigoleti/" data-city-link="grigoleti">Григолети</a></p>
+        <p><b>Самегрело:</b> <a href="/ru/zugdidi/" data-city-link="zugdidi">Зугдиди</a> <a href="/ru/poti/" data-city-link="poti">Поти</a> <a href="/ru/senaki/" data-city-link="senaki">Сенаки</a> <a href="/ru/martvili/" data-city-link="martvili">Мартвили</a> <a href="/ru/anaklia/" data-city-link="anaklia">Анаклия</a></p>
+        <p><b>Имеретия:</b> <a href="/ru/kutaisi/" data-city-link="kutaisi">Кутаиси</a> <a href="/ru/zestaponi/" data-city-link="zestaponi">Зестафони</a> <a href="/ru/samtredia/" data-city-link="samtredia">Самтредиа</a> <a href="/ru/tskaltubo/" data-city-link="tskaltubo">Цхалтубо</a> <a href="/ru/chiatura/" data-city-link="chiatura">Чиатура</a> <a href="/ru/sachkhere/" data-city-link="sachkhere">Сачхере</a> <a href="/ru/tkibuli/" data-city-link="tkibuli">Ткибули</a> <a href="/ru/sairme/" data-city-link="sairme">Саирме</a></p>
+        <p><b>Рача-Лечхуми:</b> <a href="/ru/ambrolauri/" data-city-link="ambrolauri">Амбролаури</a> <a href="/ru/oni/" data-city-link="oni">Они</a> <a href="/ru/shovi/" data-city-link="shovi">Шови</a></p>
+        <p><b>Сванетия:</b> <a href="/ru/mestia/" data-city-link="mestia" aria-current="page">Местиа</a> <a href="/ru/ushguli/" data-city-link="ushguli">Ушгули</a> <a href="/ru/lentekhi/" data-city-link="lentekhi">Лентехи</a> <a href="/ru/tetnuldi/" data-city-link="tetnuldi">Тетнульди</a></p>
+        <p><b>Шида-Картли:</b> <a href="/ru/gori/" data-city-link="gori">Гори</a> <a href="/ru/khashuri/" data-city-link="khashuri">Хашури</a> <a href="/ru/kaspi/" data-city-link="kaspi">Каспи</a></p>
+        <p><b>Мцхета-Мтианети:</b> <a href="/ru/mtskheta/" data-city-link="mtskheta">Мцхета</a> <a href="/ru/dusheti/" data-city-link="dusheti">Душети</a> <a href="/ru/gudauri/" data-city-link="gudauri">Гудаури</a> <a href="/ru/stepantsminda/" data-city-link="stepantsminda">Степанцминда</a> <a href="/ru/pasanauri/" data-city-link="pasanauri">Пасанаури</a> <a href="/ru/juta/" data-city-link="juta">Джута</a></p>
+        <p><b>Квемо-Картли:</b> <a href="/ru/rustavi/" data-city-link="rustavi">Рустави</a> <a href="/ru/marneuli/" data-city-link="marneuli">Марнеули</a> <a href="/ru/tsalka/" data-city-link="tsalka">Цалка</a> <a href="/ru/bolnisi/" data-city-link="bolnisi">Болниси</a></p>
+        <p><b>Кахетия:</b> <a href="/ru/telavi/" data-city-link="telavi">Телави</a> <a href="/ru/sighnaghi/" data-city-link="sighnaghi">Сигнахи</a> <a href="/ru/lagodekhi/" data-city-link="lagodekhi">Лагодехи</a> <a href="/ru/gurjaani/" data-city-link="gurjaani">Гурджаани</a> <a href="/ru/kvareli/" data-city-link="kvareli">Кварели</a> <a href="/ru/dedoplistskaro/" data-city-link="dedoplistskaro">Дедоплисцкаро</a> <a href="/ru/akhmeta/" data-city-link="akhmeta">Ахмета</a> <a href="/ru/omalo/" data-city-link="omalo">Омало</a></p>
+        <p><b>Самцхе-Джавахети:</b> <a href="/ru/akhaltsikhe/" data-city-link="akhaltsikhe">Ахалцихе</a> <a href="/ru/borjomi/" data-city-link="borjomi">Боржоми</a> <a href="/ru/akhalkalaki/" data-city-link="akhalkalaki">Ахалкалаки</a> <a href="/ru/ninotsminda/" data-city-link="ninotsminda">Ниноцминда</a> <a href="/ru/bakuriani/" data-city-link="bakuriani">Бакуриани</a> <a href="/ru/abastumani/" data-city-link="abastumani">Абастумани</a></p>
+    </nav>
+    <p data-i18n="footer">Данные: MET Norway (yr.no); модели ECMWF, NOAA GFS, DWD ICON и UK Met Office — Open-Meteo.com (CC BY 4.0); радар — RainViewer; карта © OpenStreetMap, © CARTO.</p>
+  </footer>
+
+  <nav class="tabs" aria-label="sections">
+    <button type="button" class="tab active" data-tab="home"><span class="tab-i">☀</span><span data-i18n="tabHome">Погода</span></button>
+    <button type="button" class="tab hidden" data-tab="map"><span class="tab-i">🗺</span><span data-i18n="tabMap">Карта</span></button>
+    <button type="button" class="tab" data-tab="road"><span class="tab-i">⛰</span><span data-i18n="tabRoad">Дороги и горы</span></button>
+    <button type="button" class="tab" data-tab="records"><span class="tab-i">🏆</span><span data-i18n="tabRecords">Рекорды</span></button>
+    <button type="button" class="tab" data-tab="game"><span class="tab-i">🎲</span><span data-i18n="tabGame">Игра</span></button>
+    <button type="button" class="tab" data-tab="date"><span class="tab-i">🎂</span><span data-i18n="tabDate">Дата</span></button>
+    <button type="button" class="tab" data-tab="accuracy"><span class="tab-i">🎯</span><span data-i18n="tabAccuracy">Точность</span></button>
+  </nav>
+
+  <dialog id="settings" aria-labelledby="h-settings">
+    <form method="dialog" id="settings-form">
+      <div class="dialog-head">
+        <h2 id="h-settings" data-i18n="setTitle">Настройки</h2>
+        <button type="submit" class="icon-btn small" data-i18n-title="close">✕</button>
+      </div>
+      <fieldset>
+        <legend data-i18n="setLang">Язык</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="lang" value="ka"><span>ქართული</span></label>
+          <label class="seg-opt"><input type="radio" name="lang" value="en"><span>English</span></label>
+          <label class="seg-opt"><input type="radio" name="lang" value="ru"><span>Русский</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setTemp">Температура</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="temp" value="c"><span>°C</span></label>
+          <label class="seg-opt"><input type="radio" name="temp" value="f"><span>°F</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setWind">Скорость ветра</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="wind" value="ms"><span data-i18n="unitMs">м/с</span></label>
+          <label class="seg-opt"><input type="radio" name="wind" value="kmh"><span data-i18n="unitKmh">км/ч</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setTime">Время</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="time" value="24"><span data-i18n="h24">24 часа</span></label>
+          <label class="seg-opt"><input type="radio" name="time" value="12"><span data-i18n="h12">12 часов (AM/PM)</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setSources">Источники</legend>
+        <div class="checks" id="set-sources"></div>
+      </fieldset>
+      <label class="switch"><input type="checkbox" name="weighting" id="set-weighting">
+        <span><b data-i18n="setWeighting">Взвешивание по точности</b><small data-i18n="setWeightingHint">Точные источники получат больший вес в температуре</small></span></label>
+      <label class="switch"><input type="checkbox" name="notify" id="set-notify">
+        <span><b data-i18n="setNotify">Уведомления о дожде и опасной погоде</b><small data-i18n="setNotifyHint">Работает на Android и компьютере, если приложение установлено. На iPhone — только при открытии приложения.</small><small id="notify-status"></small></span></label>
+      <div class="dialog-actions">
+        <button type="submit" class="btn" data-i18n="close">Закрыть</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="share-dlg" aria-labelledby="h-share">
+    <form method="dialog">
+      <div class="dialog-head">
+        <h2 id="h-share" data-i18n="shareChoose">Как поделиться?</h2>
+        <button type="submit" value="" class="icon-btn small" data-i18n-title="close">✕</button>
+      </div>
+      <div class="share-opts">
+        <button type="submit" value="post" class="share-opt"><span class="share-shape post"></span><span data-i18n="sharePost">Пост</span></button>
+        <button type="submit" value="story" class="share-opt"><span class="share-shape story"></span><span data-i18n="shareStory">Сторис (Instagram, Facebook)</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script>window.APP_PAGE = {"lang":"ru","slug":"mestia","urls":{"ka":"/mestia/","en":"/en/mestia/","ru":"/ru/mestia/"}};</script>
+  <script>window.APP_CITY = {"id":"mestia","names":{"ka":"მესტია","en":"Mestia","ru":"Местиа"},"lat":43.0453,"lon":42.7297};</script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/consensus.js"></script>
+  <script src="js/providers.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/insights.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/astro.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Cloudflare Web Analytics: ვიზიტების სტატისტიკა (cookie-ების გარეშე) -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "490fb1d141244476b3978b94bfe2233d"}'></script>
+</body>
+</html>

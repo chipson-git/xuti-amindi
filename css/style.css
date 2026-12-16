@@ -8,9 +8,9 @@
   --accent-soft: #eaf1fe;
   --accent-text: #1e4fc2;
   --on-accent: #ffffff;
-  --good: #15803d;
+  --good: #166534;
   --good-soft: #e7f6ec;
-  --mid: #a16207;
+  --mid: #854d0e;
   --mid-soft: #fdf4dc;
   --bad: #b42318;
   --bad-soft: #fdecea;
@@ -91,7 +91,7 @@ a { color: var(--accent-text); }
 }
 .top-inner { display: flex; align-items: center; gap: 12px; }
 .top-text { flex: 1; min-width: 0; }
-.top h1 { margin: 0; font-size: 1.25rem; }
+.top .brand { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
 .top .sub { margin: 0; color: var(--muted); font-size: .85rem; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
@@ -140,7 +140,7 @@ button:focus-visible, input:focus, summary:focus-visible, a:focus-visible { outl
 
 /* hero */
 .hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.hero-head h2 { margin: 0; font-size: 1.3rem; }
+.hero-head h1 { margin: 0; font-size: 1.3rem; }
 .star { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--star); cursor: pointer; padding: 2px 4px; }
 .hero-body { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center; margin-top: 10px; }
 .now { display: flex; align-items: center; gap: 12px; }
@@ -309,7 +309,7 @@ th { color: var(--muted); font-weight: 600; font-size: .78rem; }
 .alert.yellow { background: var(--mid-soft); color: var(--mid); border-color: var(--mid); }
 .alert.orange { background: var(--orange-soft); color: var(--orange); border-color: var(--orange); }
 .alert.red { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
-.alert-when { opacity: .85; }
+.alert-when { font-weight: 400; }
 
 /* ---------- hero დამატებები ---------- */
 .now-feels { color: var(--muted); font-size: .88rem; }
@@ -485,6 +485,32 @@ legend { font-weight: 700; font-size: .9rem; padding: 0; margin-bottom: 6px; }
 /* ---------- ქალაქების ბმულები (ძიებისთვისაც) ---------- */
 .cities-nav { margin: 0 auto 14px; }
 .cities-nav h2 { font-size: .9rem; margin: 0 0 6px; color: var(--text); }
-.cities-nav p { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.cities-nav p { margin: 0 0 6px; line-height: 1.8; }
+.cities-nav b { color: var(--text); font-weight: 600; margin-right: 4px; }
+.cities-nav a { margin: 0 6px 0 0; white-space: nowrap; }
 .cities-nav a { color: var(--muted); text-decoration: none; }
 .cities-nav a:hover, .cities-nav a[aria-current="page"] { color: var(--accent-text); text-decoration: underline; }
+
+/* ---------- ადგილის აღწერა, კლიმატი, ხშირი კითხვები ---------- */
+.place-info .lead { margin: 0; line-height: 1.65; }
+.place-info h3 { font-size: .98rem; margin: 18px 0 8px; }
+table.climate { font-size: .84rem; }
+table.climate th, table.climate td { padding: 6px 6px; }
+table.climate td:first-child { font-weight: 600; }
+table.climate tr.hl td { background: var(--accent-soft); }
+.faq { display: grid; gap: 6px; }
+.faq details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq details p { margin: 8px 0 2px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- ადგილის დაჯავშნა, რომ ჩატვირთვისას გვერდი არ „ხტოდეს“ ---------- */
+#hero { min-height: 290px; }
+#wear { min-height: 92px; }
+#today { min-height: 390px; }
+#sources { min-height: 520px; }
+#hourly { min-height: 158px; }
+#chart { min-height: 230px; }
+#daily { min-height: 380px; }
+#best { min-height: 250px; }
+@media (min-width: 521px) { #hero { min-height: 190px; } }
+@media (min-width: 640px) { #today { min-height: 220px; } #sources { min-height: 180px; } #best { min-height: 190px; } }

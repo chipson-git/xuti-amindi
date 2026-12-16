@@ -1,0 +1,404 @@
+<!doctype html>
+<!-- ავტომატურად შექმნილია: node tools/pages.js (template.html-იდან) — ხელით ნუ შეცვლი -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Weather forecast for Gori, Georgia: hourly and 7-day, five sources (yr.no, ECMWF, GFS, ICON, UK Met Office) and their consensus. Climate: July ~29°, January ~-3°.">
+  <title>Weather in Gori, Georgia — 5 forecasts in one | Five Weather</title>
+  <link rel="canonical" href="https://5amindi.ge/en/gori/">
+  <link rel="alternate" hreflang="ka" href="https://5amindi.ge/gori/">
+  <link rel="alternate" hreflang="en" href="https://5amindi.ge/en/gori/">
+  <link rel="alternate" hreflang="ru" href="https://5amindi.ge/ru/gori/">
+  <link rel="alternate" hreflang="x-default" href="https://5amindi.ge/gori/">
+  <!-- ბმულის გაზიარებისას (Facebook, Messenger, Viber) ნაჩვენები ბარათი -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://5amindi.ge/en/gori/">
+  <meta property="og:site_name" content="Five Weather">
+  <meta property="og:title" content="Weather in Gori, Georgia — 5 forecasts in one | Five Weather">
+  <meta property="og:description" content="Weather forecast for Gori, Georgia: hourly and 7-day, five sources (yr.no, ECMWF, GFS, ICON, UK Met Office) and their consensus. Climate: July ~29°, January ~-3°.">
+  <meta property="og:image" content="https://5amindi.ge/icons/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Five Weather","alternateName":"5amindi","url":"https://5amindi.ge/en/","description":"Weather forecast for Georgia: five sources (yr.no, ECMWF, GFS, ICON, UK Met Office) and their consensus.","applicationCategory":"WeatherApplication","operatingSystem":"Android, iOS, Windows, macOS","inLanguage":"en","image":"https://5amindi.ge/icons/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"GEL"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the weather like in Gori now?","acceptedAnswer":{"@type":"Answer","text":"The current weather and forecast are at the top of this page: the consensus of five sources, hourly and for 7 days, with warnings and what-to-wear advice."}},{"@type":"Question","name":"What is the warmest month in Gori?","acceptedAnswer":{"@type":"Answer","text":"July: average high 29°, average low 18°."}},{"@type":"Question","name":"How cold is Gori in winter?","acceptedAnswer":{"@type":"Answer","text":"The coldest month is January: average low -3°, average high 4°. Snow usually falls in November–February."}},{"@type":"Question","name":"When is the best time to visit Gori?","acceptedAnswer":{"@type":"Answer","text":"The most pleasant months for walks and sightseeing: May, June, September."}},{"@type":"Question","name":"How accurate is the forecast?","acceptedAnswer":{"@type":"Answer","text":"It is the consensus of five independent sources: the median for temperature and a majority vote for the weather type. The Accuracy tab shows which source was most accurate over the last 7 days."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://5amindi.ge/en/"},{"@type":"ListItem","position":2,"name":"Gori","item":"https://5amindi.ge/en/gori/"}]}</script>
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+  <link rel="preconnect" href="https://api.met.no" crossorigin>
+  <link rel="dns-prefetch" href="https://air-quality-api.open-meteo.com">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ხუთი ამინდი">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // არჩეული თემა ვრთავთ ხატვამდე, რომ ეკრანი არ „აციმციმდეს“
+    try { var t = localStorage.getItem('wx-theme-v1'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <img class="logo" src="icons/icon.svg" width="40" height="40" alt="">
+      <div class="top-text">
+        <p class="brand" data-i18n="appName">Five Weather</p>
+        <p class="sub" data-i18n="appSub">5 forecasts and their consensus</p>
+      </div>
+      <button type="button" class="icon-btn" id="theme-toggle" title="მუქი თემა" aria-label="მუქი თემა">☾</button>
+      <button type="button" class="icon-btn" id="refresh" data-i18n-title="refresh" title="Refresh" aria-label="Refresh">↻</button>
+      <button type="button" class="icon-btn" id="open-settings" data-i18n-title="settings" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ================= ამინდი ================= -->
+    <div class="view stack" id="view-home">
+
+      <section class="card" aria-label="search">
+        <form class="search" id="search-form" autocomplete="off">
+          <label for="search-input" class="sr-only" data-i18n="search">Search</label>
+          <input type="search" id="search-input" data-i18n-ph="searchPh" placeholder="Search a city, e.g. Batumi" enterkeyhint="search">
+          <button type="submit" class="btn" data-i18n="search">Search</button>
+          <button type="button" class="btn ghost" id="gps" data-i18n-title="myLocation">📍</button>
+        </form>
+        <ul class="results hidden" id="search-results"></ul>
+        <p class="hint hidden" id="search-msg"></p>
+        <div class="chips" id="favorites"></div>
+      </section>
+
+      <section class="card hero" aria-labelledby="place-name">
+        <div class="hero-head">
+          <div>
+            <h1 id="place-name">Gori</h1>
+            <p class="hint" id="place-meta"></p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="icon-btn small" id="share" data-i18n-title="share">⇪</button>
+            <button type="button" class="star" id="fav-toggle" aria-pressed="false">☆</button>
+          </div>
+        </div>
+        <div class="hero-body" id="hero"></div>
+      </section>
+
+      <div id="alerts" class="alerts"></div>
+
+      <section class="card" id="wear-card" aria-labelledby="h-wear">
+        <h2 id="h-wear" data-i18n="wearTitle">What to wear</h2>
+        <div id="wear"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-details">
+        <h2 id="h-details" data-i18n="detailsTitle">Today's details</h2>
+        <div class="tiles" id="today"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-sources">
+        <h2 id="h-sources" data-i18n="sourcesNow">Sources now</h2>
+        <div class="sources" id="sources"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-hourly">
+        <h2 id="h-hourly"><span data-i18n="next24">Next 24 hours</span> <span class="tag" data-i18n="consensus">Consensus</span></h2>
+        <div class="hourly" id="hourly" tabindex="0"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-chart">
+        <div class="card-head">
+          <h2 id="h-chart" data-i18n="tempCompare">Temperature comparison</h2>
+          <div class="seg" role="tablist">
+            <button type="button" class="seg-btn active" data-chart="hourly" role="tab" data-i18n="chart24">24 hours</button>
+            <button type="button" class="seg-btn" data-chart="daily" role="tab" data-i18n="chart7">7 days (max)</button>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-daily">
+        <h2 id="h-daily"><span data-i18n="days7">7 days</span> <span class="tag" data-i18n="consensus">Consensus</span></h2>
+        <p class="hint" data-i18n="dayHint">Tap a day to see each source's forecast.</p>
+        <div class="daily" id="daily"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-best">
+        <h2 id="h-best" data-i18n="bestTitle">Best day this week</h2>
+        <div class="best" id="best"></div>
+      </section>
+
+      <section class="card support hidden" id="support-card" aria-labelledby="h-support">
+        <h2 id="h-support" data-i18n="supportTitle">Support us</h2>
+        <div id="support"></div>
+      </section>
+
+      <section class="card place-info" aria-labelledby="h-place-info">
+        <h2 id="h-place-info">Weather and climate in Gori</h2>
+        <p class="lead">Gori is in Shida Kartli, Georgia, about 598 m above sea level. The warmest month is July (average high 29°), the coldest is January (average low -3°). On average 729 mm of precipitation falls per year, most of it in May. Snow usually falls in November–February. This page shows the hourly and 7-day forecast for Gori from five sources — yr.no, ECMWF, GFS, ICON and UK Met Office — and their consensus.</p>
+        <h3>Climate by month in Gori</h3>
+        <div class="table-wrap">
+          <table class="climate">
+            <thead><tr><th>Month</th><th>High</th><th>Low</th><th>Precip.</th><th>Daylight</th></tr></thead>
+            <tbody>
+            <tr class="hl"><td>January</td><td>4°</td><td>-3°</td><td>45 mm</td><td>9:27</td></tr>
+            <tr><td>February</td><td>7°</td><td>-2°</td><td>37 mm</td><td>10:35</td></tr>
+            <tr><td>March</td><td>11°</td><td>1°</td><td>58 mm</td><td>11:53</td></tr>
+            <tr><td>April</td><td>15°</td><td>5°</td><td>76 mm</td><td>13:20</td></tr>
+            <tr><td>May</td><td>21°</td><td>11°</td><td>93 mm</td><td>14:33</td></tr>
+            <tr><td>June</td><td>26°</td><td>15°</td><td>88 mm</td><td>15:13</td></tr>
+            <tr class="hl"><td>July</td><td>29°</td><td>18°</td><td>56 mm</td><td>14:57</td></tr>
+            <tr><td>August</td><td>29°</td><td>18°</td><td>54 mm</td><td>13:54</td></tr>
+            <tr><td>September</td><td>25°</td><td>15°</td><td>55 mm</td><td>12:32</td></tr>
+            <tr><td>October</td><td>18°</td><td>9°</td><td>70 mm</td><td>11:08</td></tr>
+            <tr><td>November</td><td>10°</td><td>2°</td><td>55 mm</td><td>9:50</td></tr>
+            <tr><td>December</td><td>5°</td><td>-2°</td><td>42 mm</td><td>9:09</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">High/Low — average daily maximum and minimum temperature; Daylight — day length on the 15th of the month. Approximate averages for 2001–2025: NASA POWER, corrected with local Open-Meteo (ERA5) data.</p>
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details><summary>What is the weather like in Gori now?</summary><p>The current weather and forecast are at the top of this page: the consensus of five sources, hourly and for 7 days, with warnings and what-to-wear advice.</p></details>
+          <details><summary>What is the warmest month in Gori?</summary><p>July: average high 29°, average low 18°.</p></details>
+          <details><summary>How cold is Gori in winter?</summary><p>The coldest month is January: average low -3°, average high 4°. Snow usually falls in November–February.</p></details>
+          <details><summary>When is the best time to visit Gori?</summary><p>The most pleasant months for walks and sightseeing: May, June, September.</p></details>
+          <details><summary>How accurate is the forecast?</summary><p>It is the consensus of five independent sources: the median for temperature and a majority vote for the weather type. The Accuracy tab shows which source was most accurate over the last 7 days.</p></details>
+        </div>
+      </section>
+
+      <section class="card how">
+        <h2 data-i18n="howTitle">How the consensus is calculated</h2>
+        <ul>
+          <li data-i18n="how1"><b>Sources</b> — the yr.no forecast plus four leading global weather models: European (ECMWF), American (GFS), German (ICON) and British (UK Met Office). All free, no keys.</li>
+          <li data-i18n="how2"><b>Temperature, wind, precipitation amount</b> — the median, so one outlier cannot skew the result. With "accuracy weighting" on, more accurate sources weigh more in the temperature.</li>
+          <li data-i18n="how3"><b>Weather type</b> (sunny, rain…) — majority vote.</li>
+          <li data-i18n="how4"><b>Chance of precipitation</b> — the arithmetic mean.</li>
+          <li data-i18n="how5"><b>Agreement</b> — high when temperatures differ by ≤2° (≤3° daily) and ¾+ of sources agree on the weather; medium at ≤4° (≤6° daily) and half; low otherwise.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- ================= რუკა ================= -->
+    <div class="view stack hidden" id="view-map">
+      <section class="card map-card" aria-labelledby="h-map">
+        <div class="card-head">
+          <h2 id="h-map" data-i18n="mapTitle">Precipitation radar</h2>
+          <div class="seg" role="tablist">
+            <button type="button" class="seg-btn active" data-layer="radar" role="tab" data-i18n="radar">Radar</button>
+            <button type="button" class="seg-btn" data-layer="satellite" role="tab" data-i18n="satellite">Satellite</button>
+          </div>
+        </div>
+        <div class="map" id="map"></div>
+        <div class="map-controls">
+          <button type="button" class="btn ghost" id="map-play" data-i18n="play">Play</button>
+          <input type="range" id="map-frame" min="0" max="0" value="0" aria-label="time">
+          <span class="map-time" id="map-time">—</span>
+        </div>
+        <p class="hint" data-i18n="mapNote">Radar shows precipitation over the last ~2 hours. Radar coverage is weak over parts of Georgia — an empty map does not always mean no rain.</p>
+      </section>
+    </div>
+
+    <!-- ================= გზა და მთა ================= -->
+    <div class="view stack hidden" id="view-road">
+      <section class="card" aria-labelledby="h-road">
+        <h2 id="h-road" data-i18n="roadTitle">For drivers — next 12 hours</h2>
+        <div id="road"></div>
+      </section>
+      <section class="card" aria-labelledby="h-passes">
+        <h2 id="h-passes" data-i18n="passesTitle">Mountain passes — next 24 hours</h2>
+        <div class="places" id="passes"></div>
+        <p class="hint" data-i18n="passNote">This is a weather forecast, not an official road status. Road closures are published by the Roads Department of Georgia.</p>
+      </section>
+      <section class="card" aria-labelledby="h-mountain">
+        <h2 id="h-mountain" data-i18n="mountainTitle">Mountain mode</h2>
+        <div id="mountain"></div>
+      </section>
+      <section class="card" aria-labelledby="h-resorts">
+        <h2 id="h-resorts" data-i18n="resortsTitle">Ski resorts — 3 days</h2>
+        <div class="places" id="resorts"></div>
+      </section>
+    </div>
+
+    <!-- ================= რეკორდები ================= -->
+    <div class="view stack hidden" id="view-records">
+      <section class="card" aria-labelledby="h-rec">
+        <div class="card-head">
+          <h2 id="h-rec" data-i18n="recTitle">Georgia right now</h2>
+          <button type="button" class="icon-btn small" id="records-share" data-i18n-title="share">⇪</button>
+        </div>
+        <div class="tiles" id="records-top"></div>
+      </section>
+      <section class="card" aria-labelledby="h-rec-all">
+        <h2 id="h-rec-all" data-i18n="recAll">All cities</h2>
+        <p class="hint" data-i18n="recTap">Tap a city to see its full forecast.</p>
+        <div class="rec-list" id="records-list"></div>
+        <p class="hint" data-i18n="recNote">Data: Open-Meteo, one (best available) model per city.</p>
+      </section>
+    </div>
+
+    <!-- ================= თამაში ================= -->
+    <div class="view stack hidden" id="view-game">
+      <section class="card" aria-labelledby="h-game">
+        <h2 id="h-game" data-i18n="gameTitle">You vs the models</h2>
+        <p class="hint" data-i18n="gameIntro">Guess tomorrow's high temperature and whether it will rain. Tomorrow you'll see if you beat the five models.</p>
+        <div id="game-form"></div>
+      </section>
+      <section class="card" aria-labelledby="h-game-stats">
+        <h2 id="h-game-stats" data-i18n="gameStats">Your stats</h2>
+        <div class="tiles" id="game-stats"></div>
+      </section>
+      <section class="card" aria-labelledby="h-game-hist">
+        <div class="card-head">
+          <h2 id="h-game-hist" data-i18n="gameHistory">Results</h2>
+          <button type="button" class="icon-btn small hidden" id="game-share" data-i18n-title="gameShare">⇪</button>
+        </div>
+        <div id="game-history"></div>
+        <p class="hint" data-i18n="gameHow">Points: up to 10 for temperature (−2 per 1° of error) and +5 for guessing rain right. "Actual" is the weather analysis at your location.</p>
+      </section>
+    </div>
+
+    <!-- ================= ამინდი თარიღზე ================= -->
+    <div class="view stack hidden" id="view-date">
+      <section class="card" aria-labelledby="h-date">
+        <h2 id="h-date" data-i18n="dateTitle">What was the weather on this day?</h2>
+        <p class="hint" id="date-intro"></p>
+        <form class="date-form" id="date-form">
+          <label for="date-input" class="sr-only" data-i18n="dateLbl">Date</label>
+          <input type="date" id="date-input" min="1940-01-01" required>
+          <button type="submit" class="btn" data-i18n="dateShow">Show</button>
+        </form>
+        <p class="hint hidden" id="date-msg"></p>
+        <div id="date-result"></div>
+      </section>
+    </div>
+
+    <!-- ================= სიზუსტე და ისტორია ================= -->
+    <div class="view stack hidden" id="view-accuracy">
+      <section class="card" aria-labelledby="h-acc">
+        <h2 id="h-acc" data-i18n="accTitle">Which source is most accurate here</h2>
+        <p class="hint" data-i18n="accIntro">Over the last 7 days, each source's "tomorrow" forecast was compared with the actual temperature (median of all models' analyses).</p>
+        <div id="accuracy"></div>
+      </section>
+      <section class="card" aria-labelledby="h-hist">
+        <h2 id="h-hist" data-i18n="histTitle">History: this day in past years</h2>
+        <div id="history"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap foot">
+    <nav class="cities-nav" aria-labelledby="h-cities">
+      <h2 id="h-cities">Weather in cities and resorts</h2>
+        <p><b>Tbilisi:</b> <a href="/en/tbilisi/" data-city-link="tbilisi">Tbilisi</a></p>
+        <p><b>Adjara:</b> <a href="/en/batumi/" data-city-link="batumi">Batumi</a> <a href="/en/kobuleti/" data-city-link="kobuleti">Kobuleti</a> <a href="/en/khulo/" data-city-link="khulo">Khulo</a> <a href="/en/gonio/" data-city-link="gonio">Gonio</a> <a href="/en/sarpi/" data-city-link="sarpi">Sarpi</a> <a href="/en/kvariati/" data-city-link="kvariati">Kvariati</a> <a href="/en/chakvi/" data-city-link="chakvi">Chakvi</a> <a href="/en/tsikhisdziri/" data-city-link="tsikhisdziri">Tsikhisdziri</a> <a href="/en/goderdzi/" data-city-link="goderdzi">Goderdzi</a></p>
+        <p><b>Guria:</b> <a href="/en/ozurgeti/" data-city-link="ozurgeti">Ozurgeti</a> <a href="/en/lanchkhuti/" data-city-link="lanchkhuti">Lanchkhuti</a> <a href="/en/ureki/" data-city-link="ureki">Ureki</a> <a href="/en/shekvetili/" data-city-link="shekvetili">Shekvetili</a> <a href="/en/grigoleti/" data-city-link="grigoleti">Grigoleti</a></p>
+        <p><b>Samegrelo:</b> <a href="/en/zugdidi/" data-city-link="zugdidi">Zugdidi</a> <a href="/en/poti/" data-city-link="poti">Poti</a> <a href="/en/senaki/" data-city-link="senaki">Senaki</a> <a href="/en/martvili/" data-city-link="martvili">Martvili</a> <a href="/en/anaklia/" data-city-link="anaklia">Anaklia</a></p>
+        <p><b>Imereti:</b> <a href="/en/kutaisi/" data-city-link="kutaisi">Kutaisi</a> <a href="/en/zestaponi/" data-city-link="zestaponi">Zestaponi</a> <a href="/en/samtredia/" data-city-link="samtredia">Samtredia</a> <a href="/en/tskaltubo/" data-city-link="tskaltubo">Tskaltubo</a> <a href="/en/chiatura/" data-city-link="chiatura">Chiatura</a> <a href="/en/sachkhere/" data-city-link="sachkhere">Sachkhere</a> <a href="/en/tkibuli/" data-city-link="tkibuli">Tkibuli</a> <a href="/en/sairme/" data-city-link="sairme">Sairme</a></p>
+        <p><b>Racha-Lechkhumi:</b> <a href="/en/ambrolauri/" data-city-link="ambrolauri">Ambrolauri</a> <a href="/en/oni/" data-city-link="oni">Oni</a> <a href="/en/shovi/" data-city-link="shovi">Shovi</a></p>
+        <p><b>Svaneti:</b> <a href="/en/mestia/" data-city-link="mestia">Mestia</a> <a href="/en/ushguli/" data-city-link="ushguli">Ushguli</a> <a href="/en/lentekhi/" data-city-link="lentekhi">Lentekhi</a> <a href="/en/tetnuldi/" data-city-link="tetnuldi">Tetnuldi</a></p>
+        <p><b>Shida Kartli:</b> <a href="/en/gori/" data-city-link="gori" aria-current="page">Gori</a> <a href="/en/khashuri/" data-city-link="khashuri">Khashuri</a> <a href="/en/kaspi/" data-city-link="kaspi">Kaspi</a></p>
+        <p><b>Mtskheta-Mtianeti:</b> <a href="/en/mtskheta/" data-city-link="mtskheta">Mtskheta</a> <a href="/en/dusheti/" data-city-link="dusheti">Dusheti</a> <a href="/en/gudauri/" data-city-link="gudauri">Gudauri</a> <a href="/en/stepantsminda/" data-city-link="stepantsminda">Stepantsminda</a> <a href="/en/pasanauri/" data-city-link="pasanauri">Pasanauri</a> <a href="/en/juta/" data-city-link="juta">Juta</a></p>
+        <p><b>Kvemo Kartli:</b> <a href="/en/rustavi/" data-city-link="rustavi">Rustavi</a> <a href="/en/marneuli/" data-city-link="marneuli">Marneuli</a> <a href="/en/tsalka/" data-city-link="tsalka">Tsalka</a> <a href="/en/bolnisi/" data-city-link="bolnisi">Bolnisi</a></p>
+        <p><b>Kakheti:</b> <a href="/en/telavi/" data-city-link="telavi">Telavi</a> <a href="/en/sighnaghi/" data-city-link="sighnaghi">Sighnaghi</a> <a href="/en/lagodekhi/" data-city-link="lagodekhi">Lagodekhi</a> <a href="/en/gurjaani/" data-city-link="gurjaani">Gurjaani</a> <a href="/en/kvareli/" data-city-link="kvareli">Kvareli</a> <a href="/en/dedoplistskaro/" data-city-link="dedoplistskaro">Dedoplistskaro</a> <a href="/en/akhmeta/" data-city-link="akhmeta">Akhmeta</a> <a href="/en/omalo/" data-city-link="omalo">Omalo</a></p>
+        <p><b>Samtskhe-Javakheti:</b> <a href="/en/akhaltsikhe/" data-city-link="akhaltsikhe">Akhaltsikhe</a> <a href="/en/borjomi/" data-city-link="borjomi">Borjomi</a> <a href="/en/akhalkalaki/" data-city-link="akhalkalaki">Akhalkalaki</a> <a href="/en/ninotsminda/" data-city-link="ninotsminda">Ninotsminda</a> <a href="/en/bakuriani/" data-city-link="bakuriani">Bakuriani</a> <a href="/en/abastumani/" data-city-link="abastumani">Abastumani</a></p>
+    </nav>
+    <p data-i18n="footer">Data: MET Norway (yr.no); ECMWF, NOAA GFS, DWD ICON and UK Met Office models via Open-Meteo.com (CC BY 4.0); radar by RainViewer; map © OpenStreetMap, © CARTO.</p>
+  </footer>
+
+  <nav class="tabs" aria-label="sections">
+    <button type="button" class="tab active" data-tab="home"><span class="tab-i">☀</span><span data-i18n="tabHome">Weather</span></button>
+    <button type="button" class="tab hidden" data-tab="map"><span class="tab-i">🗺</span><span data-i18n="tabMap">Map</span></button>
+    <button type="button" class="tab" data-tab="road"><span class="tab-i">⛰</span><span data-i18n="tabRoad">Road & mountains</span></button>
+    <button type="button" class="tab" data-tab="records"><span class="tab-i">🏆</span><span data-i18n="tabRecords">Records</span></button>
+    <button type="button" class="tab" data-tab="game"><span class="tab-i">🎲</span><span data-i18n="tabGame">Game</span></button>
+    <button type="button" class="tab" data-tab="date"><span class="tab-i">🎂</span><span data-i18n="tabDate">Date</span></button>
+    <button type="button" class="tab" data-tab="accuracy"><span class="tab-i">🎯</span><span data-i18n="tabAccuracy">Accuracy</span></button>
+  </nav>
+
+  <dialog id="settings" aria-labelledby="h-settings">
+    <form method="dialog" id="settings-form">
+      <div class="dialog-head">
+        <h2 id="h-settings" data-i18n="setTitle">Settings</h2>
+        <button type="submit" class="icon-btn small" data-i18n-title="close">✕</button>
+      </div>
+      <fieldset>
+        <legend data-i18n="setLang">Language</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="lang" value="ka"><span>ქართული</span></label>
+          <label class="seg-opt"><input type="radio" name="lang" value="en"><span>English</span></label>
+          <label class="seg-opt"><input type="radio" name="lang" value="ru"><span>Русский</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setTemp">Temperature</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="temp" value="c"><span>°C</span></label>
+          <label class="seg-opt"><input type="radio" name="temp" value="f"><span>°F</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setWind">Wind speed</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="wind" value="ms"><span data-i18n="unitMs">m/s</span></label>
+          <label class="seg-opt"><input type="radio" name="wind" value="kmh"><span data-i18n="unitKmh">km/h</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setTime">Time</legend>
+        <div class="seg">
+          <label class="seg-opt"><input type="radio" name="time" value="24"><span data-i18n="h24">24-hour</span></label>
+          <label class="seg-opt"><input type="radio" name="time" value="12"><span data-i18n="h12">12-hour (AM/PM)</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="setSources">Sources</legend>
+        <div class="checks" id="set-sources"></div>
+      </fieldset>
+      <label class="switch"><input type="checkbox" name="weighting" id="set-weighting">
+        <span><b data-i18n="setWeighting">Accuracy weighting</b><small data-i18n="setWeightingHint">More accurate sources get more weight in the temperature</small></span></label>
+      <label class="switch"><input type="checkbox" name="notify" id="set-notify">
+        <span><b data-i18n="setNotify">Rain and severe weather notifications</b><small data-i18n="setNotifyHint">Works on Android and desktop when the app is installed. On iPhone, only when the app is opened.</small><small id="notify-status"></small></span></label>
+      <div class="dialog-actions">
+        <button type="submit" class="btn" data-i18n="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="share-dlg" aria-labelledby="h-share">
+    <form method="dialog">
+      <div class="dialog-head">
+        <h2 id="h-share" data-i18n="shareChoose">How to share?</h2>
+        <button type="submit" value="" class="icon-btn small" data-i18n-title="close">✕</button>
+      </div>
+      <div class="share-opts">
+        <button type="submit" value="post" class="share-opt"><span class="share-shape post"></span><span data-i18n="sharePost">Post</span></button>
+        <button type="submit" value="story" class="share-opt"><span class="share-shape story"></span><span data-i18n="shareStory">Story (Instagram, Facebook)</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script>window.APP_PAGE = {"lang":"en","slug":"gori","urls":{"ka":"/gori/","en":"/en/gori/","ru":"/ru/gori/"}};</script>
+  <script>window.APP_CITY = {"id":"gori","names":{"ka":"გორი","en":"Gori","ru":"Гори"},"lat":41.9847,"lon":44.1158};</script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/consensus.js"></script>
+  <script src="js/providers.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/insights.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/astro.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Cloudflare Web Analytics: ვიზიტების სტატისტიკა (cookie-ების გარეშე) -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "490fb1d141244476b3978b94bfe2233d"}'></script>
+</body>
+</html>

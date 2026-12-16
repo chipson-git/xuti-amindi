@@ -38,11 +38,14 @@
   }
 
   var prefs = Object.assign({}, DEFAULT_PREFS, load(PREFS_KEY, {}));
+  // გვერდის ენა მისამართიდან (/en/, /ru/) — მისამართი მომხმარებლის განზრახვაა
+  var page = window.APP_PAGE || null;
+  if (page && page.lang && prefs.lang !== page.lang) { prefs.lang = page.lang; save(PREFS_KEY, prefs); }
   I.setPrefs(prefs);
 
   // ქალაქის გვერდი (მაგ. /batumi/) თავის ქალაქს აჩვენებს
   var pageCity = window.APP_CITY || null;
-  if (pageCity) save(LOC_KEY, { name: pageCity.name, cityId: pageCity.id, country: 'საქართველო', lat: pageCity.lat, lon: pageCity.lon, tz: 'Asia/Tbilisi' });
+  if (pageCity) save(LOC_KEY, { name: pageCity.names.ka, names: pageCity.names, cityId: pageCity.id, lat: pageCity.lat, lon: pageCity.lon, tz: 'Asia/Tbilisi' });
 
   var state = {
     loc: load(LOC_KEY, DEFAULT_LOC),
@@ -79,8 +82,10 @@
     if (night && cond === 'clear') return t('clearNight');
     return (t('cond') || {})[cond] || '—';
   }
+  var sunCache = {};
   function isNight(ms) {
-    var s = A.sunTimes(W.dateKey(ms, state.loc.tz), state.loc.lat, state.loc.lon);
+    var key = W.dateKey(ms, state.loc.tz) + '|' + state.loc.lat + '|' + state.loc.lon;
+    var s = sunCache[key] || (sunCache[key] = A.sunTimes(key.split('|')[0], state.loc.lat, state.loc.lon));
     if (s.polar) return s.polar === 'night';
     return ms < s.sunrise || ms > s.sunset;
   }
@@ -174,10 +179,12 @@
   }
 
   var renderQueued = false;
+  // რამდენიმე წყაროს პასუხი ხშირად ერთმანეთის მიყოლებით მოდის — მათ ერთ გადახატვაში ვაერთიანებთ,
+  // რომ გვერდი ზედმეტად არ „ხტოდეს“ და ტელეფონზე ნელა არ იმუშაოს
   function scheduleRender() {
     if (renderQueued) return;
     renderQueued = true;
-    requestAnimationFrame(function () { renderQueued = false; render(); });
+    setTimeout(function () { requestAnimationFrame(function () { renderQueued = false; render(); }); }, 150);
   }
 
   function loadAll(force) {
@@ -1149,7 +1156,7 @@
       state.favorites = state.favorites.filter(function (f) { return !sameLoc(f, state.loc); });
     } else {
       var f = {};
-      ['name', 'admin', 'country', 'lat', 'lon', 'tz', 'gps', 'isDefault', 'cityId'].forEach(function (k) { f[k] = state.loc[k]; });
+      ['name', 'names', 'admin', 'country', 'lat', 'lon', 'tz', 'gps', 'isDefault', 'cityId'].forEach(function (k) { f[k] = state.loc[k]; });
       state.favorites.push(f);
     }
     save(FAV_KEY, state.favorites);
@@ -1159,6 +1166,7 @@
   // ნაგულისხმევი ქალაქი და „ჩემი მდებარეობა“ არჩეულ ენაზე
   function placeName(loc) {
     if (loc.isDefault) return t('defaultCity');
+    if (loc.names && loc.names[I.prefs.lang]) return loc.names[I.prefs.lang];
     if (loc.cityId && (t('cities') || {})[loc.cityId]) return t('cities')[loc.cityId];
     if (loc.name === DEFAULT_GPS_NAME) return t('myLocation');
     return loc.name;
@@ -1232,7 +1240,7 @@
       I.apply();
       renderThemeButton();
       render();
-      if (el.name === 'lang') { openSettingsLabels(); localizeCityLinks(); }
+      if (el.name === 'lang') { if (goToLanguage(el.value)) return; openSettingsLabels(); }
     } else if (el.hasAttribute('data-src')) {
       var id = el.getAttribute('data-src');
       var off = prefs.off.filter(function (x) { return x !== id; });
@@ -1270,12 +1278,19 @@
   }
 
   // ქვედა ბმულებში ქალაქების სახელები არჩეულ ენაზე; მიმდინარე ქალაქი მონიშნულია
+  // ქვედა ბმულები უკვე გვერდის ენაზეა (tools/pages.js); მიმდინარე ადგილს ვნიშნავთ
   function localizeCityLinks() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-city-link]'), function (a) {
-      var id = a.getAttribute('data-city-link');
-      a.textContent = cityName(id);
-      if (pageCity && pageCity.id === id) a.setAttribute('aria-current', 'page');
+      if (pageCity && pageCity.id === a.getAttribute('data-city-link')) a.setAttribute('aria-current', 'page');
     });
+  }
+
+  // ენის შეცვლისას გადავდივართ იმავე გვერდის სხვა ენის ვერსიაზე (/, /en/, /ru/)
+  function goToLanguage(lang) {
+    if (!page || !page.urls || !page.urls[lang] || location.protocol === 'file:') return false;
+    if (location.pathname === page.urls[lang]) return false;
+    location.href = page.urls[lang];
+    return true;
   }
 
   /* ---------- თემა: ღია / მუქი ---------- */

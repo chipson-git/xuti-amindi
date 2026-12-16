@@ -408,3 +408,48 @@ run('ქალაქის მიმდინარე ამინდი და
   assert.strictEqual(E.parseDay({ daily: {} }), null);
   assert.strictEqual(E.CITIES_GE.length, 20);
 });
+
+/* ---------- SEO გვერდები ---------- */
+
+const PG = require('../tools/pages.js');
+
+run('ქართული ადგილობითი ბრუნვა', () => {
+  assert.strictEqual(PG.kaIn('თბილისი'), 'თბილისში');
+  assert.strictEqual(PG.kaIn('მესტია'), 'მესტიაში');
+  assert.strictEqual(PG.kaIn('ომალო'), 'ომალოში');
+});
+
+run('თვეების დიაპაზონი, ზამთრის გადასვლით', () => {
+  assert.strictEqual(PG.monthRange([0, 1, 2, 11], 'en'), 'December–March');
+  assert.strictEqual(PG.monthRange([5, 6, 7, 8], 'ka'), 'ივნისი–სექტემბერი');
+  assert.strictEqual(PG.monthRange([1], 'ru'), 'февраль');
+  assert.strictEqual(PG.monthRange([0, 5], 'en'), 'January, June');
+});
+
+run('სეზონები კლიმატის მონაცემებიდან', () => {
+  const places = require('../data/places.json');
+  const get = id => places.filter(p => p.id === id)[0];
+  const g = PG.analyze(get('gudauri'));
+  assert.strictEqual(PG.monthRange(g.ski, 'en'), 'December–April');
+  const bat = PG.analyze(get('batumi'));
+  assert.strictEqual(bat.snow.length, 0);                 // ზღვისპირას თოვლი იშვიათია
+  assert.ok(bat.beach.indexOf(7) !== -1);                 // აგვისტო — საზღვაო სეზონი
+  assert.strictEqual(g.day.length, 12);
+});
+
+run('ყველა გვერდს აქვს canonical, hreflang და უნიკალური სათაური', () => {
+  const files = PG.build();
+  const pages = Object.keys(files).filter(f => f.endsWith('index.html'));
+  assert.strictEqual(pages.length, 3 * 63);
+  const titles = new Set();
+  pages.forEach(f => {
+    const h = files[f];
+    assert.ok(/<link rel="canonical" href="https:\/\/5amindi\.ge\/[^"]*">/.test(h), f);
+    assert.strictEqual((h.match(/hreflang=/g) || []).length, 4, f);
+    assert.ok(!/<!-- (SEO_HEAD|PLACE_CONTENT|CITIES_NAV|PAGE_SCRIPT) -->/.test(h), f);
+    assert.ok(h.startsWith('<!doctype html>'), f);
+    titles.add(/<title>([^<]*)<\/title>/.exec(h)[1]);
+  });
+  assert.strictEqual(titles.size, pages.length);
+  assert.ok(/hreflang="ru" href="https:\/\/5amindi\.ge\/ru\/batumi\/"/.test(files['en/batumi/index.html']));
+});
