@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start": "npx --yes serve -l 8080 .",
-    "test": "node tests/weather.test.js"
+    "test": "node tests/weather.test.js && node tools/pages.js --check",
+    "pages": "node tools/pages.js"
   }
 }

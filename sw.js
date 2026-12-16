@@ -3,7 +3,7 @@
  *  - აპის ფაილები მუშაობს ინტერნეტის გარეშეც (პროგნოზები ინახება localStorage-ში, app.js)
  *  - ფონური შემოწმება (Periodic Background Sync): თუ მომდევნო 2 საათში წვიმაა — შეტყობინება
  */
-var CACHE = 'five-weather-v8';
+var CACHE = 'five-weather-v9';
 var CONFIG_CACHE = 'five-weather-config';
 var SHELL = [
   './',

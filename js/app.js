@@ -40,6 +40,10 @@
   var prefs = Object.assign({}, DEFAULT_PREFS, load(PREFS_KEY, {}));
   I.setPrefs(prefs);
 
+  // ქალაქის გვერდი (მაგ. /batumi/) თავის ქალაქს აჩვენებს
+  var pageCity = window.APP_CITY || null;
+  if (pageCity) save(LOC_KEY, { name: pageCity.name, cityId: pageCity.id, country: 'საქართველო', lat: pageCity.lat, lon: pageCity.lon, tz: 'Asia/Tbilisi' });
+
   var state = {
     loc: load(LOC_KEY, DEFAULT_LOC),
     favorites: load(FAV_KEY, []),
@@ -1145,7 +1149,7 @@
       state.favorites = state.favorites.filter(function (f) { return !sameLoc(f, state.loc); });
     } else {
       var f = {};
-      ['name', 'admin', 'country', 'lat', 'lon', 'tz', 'gps', 'isDefault'].forEach(function (k) { f[k] = state.loc[k]; });
+      ['name', 'admin', 'country', 'lat', 'lon', 'tz', 'gps', 'isDefault', 'cityId'].forEach(function (k) { f[k] = state.loc[k]; });
       state.favorites.push(f);
     }
     save(FAV_KEY, state.favorites);
@@ -1155,6 +1159,7 @@
   // ნაგულისხმევი ქალაქი და „ჩემი მდებარეობა“ არჩეულ ენაზე
   function placeName(loc) {
     if (loc.isDefault) return t('defaultCity');
+    if (loc.cityId && (t('cities') || {})[loc.cityId]) return t('cities')[loc.cityId];
     if (loc.name === DEFAULT_GPS_NAME) return t('myLocation');
     return loc.name;
   }
@@ -1227,7 +1232,7 @@
       I.apply();
       renderThemeButton();
       render();
-      if (el.name === 'lang') openSettingsLabels();
+      if (el.name === 'lang') { openSettingsLabels(); localizeCityLinks(); }
     } else if (el.hasAttribute('data-src')) {
       var id = el.getAttribute('data-src');
       var off = prefs.off.filter(function (x) { return x !== id; });
@@ -1262,6 +1267,15 @@
   function openSettingsLabels() {
     Array.prototype.forEach.call($('set-sources').querySelectorAll('small'), function (s, i) { s.textContent = t('srcBy')[P.SOURCES[i].id]; });
     $('notify-status').textContent = window.WeatherNotify && prefs.notify ? window.WeatherNotify.statusText(t) : '';
+  }
+
+  // ქვედა ბმულებში ქალაქების სახელები არჩეულ ენაზე; მიმდინარე ქალაქი მონიშნულია
+  function localizeCityLinks() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-city-link]'), function (a) {
+      var id = a.getAttribute('data-city-link');
+      a.textContent = cityName(id);
+      if (pageCity && pageCity.id === id) a.setAttribute('aria-current', 'page');
+    });
   }
 
   /* ---------- თემა: ღია / მუქი ---------- */
@@ -1313,7 +1327,7 @@
     var city = E.CITIES_GE.filter(function (x) { return x.id === b.getAttribute('data-city'); })[0];
     if (!city) return;
     switchTab('home');
-    setLocation({ name: cityName(city.id), admin: '', country: t('defaultCountry'), lat: city.lat, lon: city.lon, tz: 'Asia/Tbilisi' });
+    setLocation({ name: cityName(city.id), cityId: city.id, admin: '', country: t('defaultCountry'), lat: city.lat, lon: city.lon, tz: 'Asia/Tbilisi' });
   });
   $('support').addEventListener('click', function (e) { if (e.target.id === 'copy-email') copyEmail(); });
   $('favorites').addEventListener('click', function (e) {
@@ -1372,6 +1386,7 @@
   }
 
   I.apply();
+  localizeCityLinks();
   renderThemeButton();
   // რუკის ჩანართი შეიძლება დროებით გამორთული იყოს (config.js)
   var mapTabBtn = document.querySelector('[data-tab="map"]');

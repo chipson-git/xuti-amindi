@@ -481,3 +481,10 @@ legend { font-weight: 700; font-size: .9rem; padding: 0; margin-bottom: 6px; }
 /* ბევრი ჩანართი — ტექსტი ერთ ხაზზე და პატარა */
 .tab span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 480px) { .tab { font-size: .66rem; padding: 6px 0; } .tab-i { font-size: 1.15rem; } }
+
+/* ---------- ქალაქების ბმულები (ძიებისთვისაც) ---------- */
+.cities-nav { margin: 0 auto 14px; }
+.cities-nav h2 { font-size: .9rem; margin: 0 0 6px; color: var(--text); }
+.cities-nav p { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+.cities-nav a { color: var(--muted); text-decoration: none; }
+.cities-nav a:hover, .cities-nav a[aria-current="page"] { color: var(--accent-text); text-decoration: underline; }
