@@ -1134,7 +1134,8 @@
     if (!navigator.geolocation) { toast(t('gpsNA')); return; }
     toast(t('gpsWait'));
     navigator.geolocation.getCurrentPosition(function (pos) {
-      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      // ამინდს ზუსტი მისამართი არ სჭირდება — კოორდინატს ~100 მეტრამდე ვამრგვალებთ, სანამ სერვისებს გავუგზავნით
+      var lat = Math.round(pos.coords.latitude * 1000) / 1000, lon = Math.round(pos.coords.longitude * 1000) / 1000;
       var loc = { name: DEFAULT_GPS_NAME, admin: '', country: '', lat: lat, lon: lon,
         tz: Intl.DateTimeFormat().resolvedOptions().timeZone, gps: true };
       setLocation(loc);

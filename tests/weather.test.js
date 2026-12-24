@@ -462,16 +462,31 @@ run('სეზონები კლიმატის მონაცემე�
 run('ყველა გვერდს აქვს canonical, hreflang და უნიკალური სათაური', () => {
   const files = PG.build();
   const pages = Object.keys(files).filter(f => f.endsWith('index.html'));
-  assert.strictEqual(pages.length, 3 * 63);
+  assert.strictEqual(pages.length, 3 * 64);   // მთავარი + 62 ადგილი + კონფიდენციალურობა
   const titles = new Set();
   pages.forEach(f => {
     const h = files[f];
     assert.ok(/<link rel="canonical" href="https:\/\/5amindi\.ge\/[^"]*">/.test(h), f);
-    assert.strictEqual((h.match(/hreflang=/g) || []).length, 4, f);
-    assert.ok(!/<!-- (SEO_HEAD|PLACE_CONTENT|CITIES_NAV|PAGE_SCRIPT) -->/.test(h), f);
+    assert.strictEqual((h.match(/<link rel="alternate" hreflang=/g) || []).length, 4, f);
+    assert.ok(!/<!-- (SEO_HEAD|PLACE_CONTENT|CITIES_NAV|PAGE_SCRIPT|PRIVACY_LINK) -->/.test(h), f);
     assert.ok(h.startsWith('<!doctype html>'), f);
     titles.add(/<title>([^<]*)<\/title>/.exec(h)[1]);
   });
   assert.strictEqual(titles.size, pages.length);
   assert.ok(/hreflang="ru" href="https:\/\/5amindi\.ge\/ru\/batumi\/"/.test(files['en/batumi/index.html']));
+});
+
+run('კონფიდენციალურობის გვერდი ყველა სერვისს ასახელებს, რომელსაც აპი უკავშირდება', () => {
+  const fs = require('fs'), path = require('path');
+  const code = ['app', 'providers', 'extras', 'notify'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('') +
+    fs.readFileSync(path.join(__dirname, '../template.html'), 'utf8');
+  const files = PG.build();
+  const named = { 'open-meteo.com': 'Open-Meteo', 'api.met.no': 'MET Norway', 'api.bigdatacloud.net': 'BigDataCloud', 'static.cloudflareinsights.com': 'Cloudflare' };
+  // რუკა (RainViewer) გამორთულია; თუ ჩაირთვება, პოლიტიკაშიც უნდა დაემატოს
+  const mapOff = /mapTab: false/.test(fs.readFileSync(path.join(__dirname, '../js/config.js'), 'utf8'));
+  ['privacy/index.html', 'en/privacy/index.html', 'ru/privacy/index.html'].forEach(f => {
+    Object.keys(named).forEach(h => { assert.ok(code.includes(h), h); assert.ok(files[f].includes(named[h]), f + ' ' + h); });
+    assert.ok(mapOff || files[f].includes('RainViewer'), f);
+  });
+  assert.ok(files['en/batumi/index.html'].includes('href="/en/privacy/"'));
 });

@@ -10,6 +10,7 @@ const I = require('../js/i18n.js');
 const A = require('../js/astro.js');
 const places = require('../data/places.json');
 const climate = require('../data/climate.json');
+const PRIVACY = require('./privacy.js');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://5amindi.ge';
@@ -338,12 +339,51 @@ function fill(template, lang, opts) {
   must('  <!-- SEO_HEAD -->\n', seoHead(lang, opts.id, opts.title, opts.desc, opts.ld));
   must('      <!-- PLACE_CONTENT -->\n', opts.content);
   must('    <!-- CITIES_NAV -->\n', citiesNav(lang, opts.id));
+  must('    <!-- PRIVACY_LINK -->\n', `    <p><a href="${prefix(lang)}privacy/">${esc(PRIVACY[lang].link)}</a></p>\n`);
   const page = { lang, slug: opts.id || '', urls: Object.fromEntries(LANGS.map(l => [l, prefix(l) + (opts.id ? opts.id + '/' : '')])) };
   const city = opts.place ? `\n  <script>window.APP_CITY = ${JSON.stringify({ id: opts.place.id, names: { ka: opts.place.ka, en: opts.place.en, ru: opts.place.ru }, lat: opts.place.lat, lon: opts.place.lon })};</script>` : '';
   must('  <!-- PAGE_SCRIPT -->\n', `  <script>window.APP_PAGE = ${JSON.stringify(page)};</script>${city}\n`);
   // ქვესაქაღალდეში მყოფ გვერდებს ფარდობითი მისამართები (css/, js/) საიტის ძირიდან უნდა წაეკითხოთ
   if (opts.id || lang !== 'ka') html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <base href="/">');
   return html.replace('<!doctype html>\n', '<!doctype html>\n<!-- ავტომატურად შექმნილია: node tools/pages.js (template.html-იდან) — ხელით ნუ შეცვლი -->\n');
+}
+
+// კონფიდენციალურობის გვერდი: ცალკე, მარტივი, აპის სკრიპტებისა და სტატისტიკის გარეშე
+function privacyPage(lang) {
+  const p = PRIVACY[lang];
+  const block = x => Array.isArray(x) ? `<ul>${x.map(i => `<li>${i}</li>`).join('')}</ul>` : `<p>${x}</p>`;
+  const url = urlOf(lang, 'privacy');
+  const others = LANGS.filter(l => l !== lang).map(l => `<a href="${prefix(l)}privacy/" hreflang="${l}">${LANG_LINK[l]}</a>`).join(' · ');
+  return `<!doctype html>
+<!-- ავტომატურად შექმნილია: node tools/pages.js (tools/privacy.js-იდან) — ხელით ნუ შეცვლი -->
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(p.title)}</title>
+  <meta name="description" content="${esc(p.desc)}">
+  <link rel="canonical" href="${url}">
+${LANGS.map(l => `  <link rel="alternate" hreflang="${l}" href="${urlOf(l, 'privacy')}">`).join('\n')}
+  <link rel="alternate" hreflang="x-default" href="${urlOf('ka', 'privacy')}">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>try { var t = localStorage.getItem('wx-theme-v1'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+</head>
+<body>
+  <main class="wrap legal">
+    <p class="legal-nav"><a href="${prefix(lang)}">${esc(p.back)}</a><span>${others}</span></p>
+    <h1>${esc(p.h)}</h1>
+    <p class="hint">${esc(p.updated)}</p>
+    <section class="card">
+      <h2>${esc(p.shortH)}</h2>
+      <ul>${p.short.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </section>
+${p.s.map(([h, body]) => `    <section>\n      <h2>${esc(h)}</h2>\n      ${body.map(block).join('\n      ')}\n    </section>`).join('\n')}
+  </main>
+</body>
+</html>
+`;
 }
 
 function build() {
@@ -357,15 +397,16 @@ function build() {
       files[`${lang === 'ka' ? '' : lang + '/'}${p.id}/index.html`] = fill(template, lang, { id: p.id, place: p, title: c.title, desc: c.desc, content: c.html, ld: c.ld });
     }
   }
+  for (const lang of LANGS) files[`${lang === 'ka' ? '' : lang + '/'}privacy/index.html`] = privacyPage(lang);
   const urls = [];
-  for (const id of [''].concat(places.map(p => p.id))) {
+  for (const id of [''].concat(places.map(p => p.id), 'privacy')) {
     for (const lang of LANGS) urls.push({ loc: urlOf(lang, id), id });
   }
   files['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
     urls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n` +
       LANGS.map(l => `    <xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(l, u.id)}"/>`).join('\n') +
-      `\n    <changefreq>hourly</changefreq>\n    <priority>${u.id ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n') + '\n</urlset>\n';
+      `\n    <changefreq>${u.id === 'privacy' ? 'yearly' : 'hourly'}</changefreq>\n    <priority>${u.id === 'privacy' ? '0.1' : u.id ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n') + '\n</urlset>\n';
   files['robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /template.html\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`;
   return files;
 }

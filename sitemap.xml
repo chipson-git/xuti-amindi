@@ -1512,4 +1512,28 @@
     <changefreq>hourly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://5amindi.ge/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://5amindi.ge/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://5amindi.ge/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://5amindi.ge/ru/privacy/"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.1</priority>
+  </url>
+  <url>
+    <loc>https://5amindi.ge/en/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://5amindi.ge/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://5amindi.ge/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://5amindi.ge/ru/privacy/"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.1</priority>
+  </url>
+  <url>
+    <loc>https://5amindi.ge/ru/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://5amindi.ge/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://5amindi.ge/en/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://5amindi.ge/ru/privacy/"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.1</priority>
+  </url>
 </urlset>
