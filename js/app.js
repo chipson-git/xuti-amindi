@@ -215,10 +215,26 @@
     var loc = state.loc;
     if (state.tab === 'road') loadExtra('places', 30, function () { return E.fetchPlaces(get); }, force, 'ge');
     if (state.tab === 'records') loadExtra('records', 20, function () { return E.fetchRecords(get); }, force, 'ge');
-    if (state.tab === 'accuracy') {
-      var today = W.dateKey(Date.now(), loc.tz);
-      loadExtra('history', 30 * 24 * 60, function () { return E.fetchHistory(loc, get, today); }, false, locKey(1));
-    }
+    if (state.tab === 'accuracy') loadHistory(W.dateKey(Date.now(), loc.tz));
+  }
+
+  // ისტორია ინახება ადგილისა და კალენდარული დღის მიხედვით
+  function historyKey(dateStr) { return 'history:' + locKey(1) + ':' + E.historyDay(dateStr); }
+  function loadHistory(dateStr) {
+    var loc = state.loc;
+    try { localStorage.removeItem(CACHE_PREFIX + 'history:' + locKey(1)); } catch (e) { /* ძველი, დიდი ჩანაწერი */ }
+    cachedLoad(CACHE_PREFIX + historyKey(dateStr), 30 * 24 * 60, function () {
+      return E.fetchHistory(loc, get, dateStr, W.dateKey(Date.now(), loc.tz));
+    }, false, function (r, async) {
+      state.extra.history = r;
+      if (async) scheduleRender();
+    });
+  }
+  function historyFor(dateStr) {
+    var md = E.historyDay(dateStr);
+    var h = state.extra.history && state.extra.history.data;
+    if (!h || !h.days[md]) h = (load(CACHE_PREFIX + historyKey(dateStr), null) || {}).data;
+    return (h && h.days[md]) || null;
   }
 
   /* ---------- yr.no-ს სიზუსტე: პროგნოზებს ვინახავთ და მერე ვადარებთ ---------- */
@@ -355,12 +371,7 @@
     }).join('');
   }
 
-  function historyToday() {
-    var h = state.extra.history && state.extra.history.data;
-    if (!h) h = (load(CACHE_PREFIX + 'history:' + locKey(1), null) || {}).data;
-    if (!h) return null;
-    return h.days[W.dateKey(Date.now(), state.loc.tz).slice(5)] || null;
-  }
+  function historyToday() { return historyFor(W.dateKey(Date.now(), state.loc.tz)); }
 
   function renderHero(c) {
     var el = $('hero');
@@ -1020,8 +1031,7 @@
       msg.classList.add('hidden');
       state.dateResult = { lat: loc.lat, lon: loc.lon, day: d };
       // ნორმა ამ კალენდარულ დღეზე (ისტორიის მონაცემებიდან, თუ ჩატვირთულია)
-      var today = W.dateKey(Date.now(), loc.tz);
-      loadExtra('history', 30 * 24 * 60, function () { return E.fetchHistory(loc, get, today); }, false, locKey(1));
+      loadHistory(date);
       renderDateResult();
     }).catch(function () {
       msg.textContent = t('dateFail');
@@ -1029,17 +1039,11 @@
     });
   }
 
-  function dayNormal(dateStr) {
-    var h = state.extra.history && state.extra.history.data;
-    if (!h) h = (load(CACHE_PREFIX + 'history:' + locKey(1), null) || {}).data;
-    return h && h.days ? h.days[dateStr.slice(5)] : null;
-  }
-
   function renderDateResult() {
     var d = state.dateResult && state.dateResult.day;
     if (!d) return;
     var cond = W.fromWmo(d.code);
-    var norm = dayNormal(d.date);
+    var norm = historyFor(d.date);
     var cmp = '';
     if (norm && num(norm.normHi)) {
       var diff = d.tmax - norm.normHi;
@@ -1064,7 +1068,7 @@
     var d = state.dateResult && state.dateResult.day;
     if (!d) return null;
     var cond = W.fromWmo(d.code);
-    var norm = dayNormal(d.date);
+    var norm = historyFor(d.date);
     var rows = [{ icon: '☔', left: t('thPrecip'), right: I.mm(d.precip) }, { icon: '💨', left: t('thWind'), right: I.wind(d.wind) }];
     if (num(d.snow) && d.snow > 0) rows.push({ icon: '❄', left: t('dateSnow', { x: '' }).trim(), right: I.cm(d.snow) });
     var cmp = '';

@@ -319,6 +319,28 @@ run('ისტორია: ნორმა და რეკორდი', () =>
   assert.deepStrictEqual(h.years, [1991, 2024]);
 });
 
+run('ისტორია: მსუბუქი მოთხოვნა იმავე შედეგს იძლევა, რასაც სრული 35 წელი', () => {
+  const daily = (from, to) => {
+    const d = { time: [], temperature_2m_max: [], temperature_2m_min: [] };
+    for (let t = Date.parse(from); t <= Date.parse(to); t += 86400000) {
+      d.time.push(new Date(t).toISOString().slice(0, 10));
+      const n = Math.round(Math.sin(t / 86400000 * 12.9898) * 150) / 10;
+      d.temperature_2m_max.push(10 + n); d.temperature_2m_min.push(n);
+    }
+    return { daily: d };
+  };
+  const full = E.buildHistory(daily('1991-01-01', '2025-12-31')).days;
+  ['12-24', '07-15', '03-10'].forEach(md => {
+    const win = E.historyWindows(md, 2025);
+    assert.strictEqual(win.length, 35);
+    const r = E.parseHistoryDay(win.map(w => daily(w.start, w.end)), md, 2025);
+    assert.deepStrictEqual(r.days[md], full[md], md);
+    assert.deepStrictEqual(r.years, [1991, 2025]);
+  });
+  assert.deepStrictEqual(E.historyWindows('01-02', 1991)[0], { start: '1990-12-30', end: '1991-01-05' }); // წლის გადასვლა
+  assert.strictEqual(E.historyDay('2028-02-29'), '02-28');
+});
+
 run('სიზუსტე: ცდომილება და წონები', () => {
   const rows = (err) => [...Array(24)].map((_, i) => ({ t: T0 + i * H, actual: 10, forecast: 10 + err * (i % 2 ? 1 : -1) }));
   const sc = E.scoreAccuracy({ a: rows(1), b: rows(2), c: rows(0.5) }, { yr: rows(1).map(r => ({ t: r.t, forecast: r.forecast })) });

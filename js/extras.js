@@ -148,13 +148,45 @@
     return { days: out, years: years };
   }
 
-  function fetchHistory(loc, get, todayStr) {
-    // არქივი რამდენიმე დღის დაგვიანებით ახლდება — ვიღებთ 7 დღით ადრე
-    var p = todayStr.split('-').map(Number);
-    var end = new Date(Date.UTC(p[0], p[1] - 1, p[2] - 7)).toISOString().slice(0, 10);
-    var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + r4(loc.lat) + '&longitude=' + r4(loc.lon) +
-      '&start_date=1991-01-01&end_date=' + end + '&daily=temperature_2m_max,temperature_2m_min&timezone=auto';
-    return get(url).then(buildHistory);
+  // 29 თებერვალს ცალკე სტატისტიკა არ აქვს — ვიყენებთ 28-ს
+  function historyDay(dateStr) { var md = dateStr.slice(5); return md === '02-29' ? '02-28' : md; }
+
+  /** ყოველი წლიდან მხოლოდ md დღე ±3 დღით: [{start, end}] 1991-დან lastYear-ის ჩათვლით */
+  function historyWindows(md, lastYear) {
+    var m = Number(md.slice(0, 2)) - 1, d = Number(md.slice(3));
+    var out = [];
+    for (var y = 1991; y <= lastYear; y++) {
+      out.push({
+        start: new Date(Date.UTC(y, m, d - 3)).toISOString().slice(0, 10),
+        end: new Date(Date.UTC(y, m, d + 3)).toISOString().slice(0, 10)
+      });
+    }
+    return out;
+  }
+
+  /** ფანჯრების პასუხებიდან ერთი დღის ნორმა და რეკორდები */
+  function parseHistoryDay(list, md, lastYear) {
+    var all = { time: [], temperature_2m_max: [], temperature_2m_min: [] };
+    (Array.isArray(list) ? list : [list]).forEach(function (x) {
+      Object.keys(all).forEach(function (k) { all[k] = all[k].concat((x.daily || {})[k] || []); });
+    });
+    var days = {};
+    days[md] = buildHistory({ daily: all }).days[md] || null;
+    return { days: days, years: [1991, lastYear] };
+  }
+
+  // მთელი 35 წლის მოთხოვნა Open-Meteo-ს ~900 მოთხოვნად ეთვლება (ლიმიტი: 600 წუთში), ეს კი — 35-ად:
+  // ერთსა და იმავე ადგილს ვითხოვთ ყოველი წლის საკუთარი 7-დღიანი ფანჯრით
+  function fetchHistory(loc, get, dateStr, todayStr) {
+    var md = historyDay(dateStr);
+    var lastYear = Number(todayStr.slice(0, 4)) - 1;
+    var win = historyWindows(md, lastYear);
+    function list(f) { return win.map(f).join(','); }
+    var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + list(function () { return r4(loc.lat); }) +
+      '&longitude=' + list(function () { return r4(loc.lon); }) +
+      '&start_date=' + list(function (w) { return w.start; }) + '&end_date=' + list(function (w) { return w.end; }) +
+      '&daily=temperature_2m_max,temperature_2m_min&timezone=auto';
+    return get(url).then(function (json) { return parseHistoryDay(json, md, lastYear); });
   }
 
   /* ---------- accuracy: გუშინდელი პროგნოზის ცდომილება ---------- */
@@ -297,6 +329,7 @@
     PASSES: PASSES, RESORTS: RESORTS, ACCURACY_MODELS: ACCURACY_MODELS, CITIES_GE: CITIES_GE,
     parseCityNow: parseCityNow, parseDay: parseDay, fetchRecords: fetchRecords, fetchDay: fetchDay,
     parseDetails: parseDetails, parseAir: parseAir, parsePlace: parsePlace, buildHistory: buildHistory,
+    historyDay: historyDay, historyWindows: historyWindows, parseHistoryDay: parseHistoryDay,
     parsePrevious: parsePrevious, scoreAccuracy: scoreAccuracy, weightsFrom: weightsFrom,
     fetchDetails: fetchDetails, fetchAir: fetchAir, fetchPlaces: fetchPlaces, fetchHistory: fetchHistory,
     fetchAccuracy: fetchAccuracy, fetchRadar: fetchRadar
