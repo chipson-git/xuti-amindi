@@ -296,7 +296,9 @@ function seoHead(lang, id, title, desc, extraLd) {
   const app = { '@context': 'https://schema.org', '@type': 'WebApplication', name: SITE_NAME[lang], alternateName: '5amindi', url: urlOf(lang, ''),
     description: HOME[lang].app, applicationCategory: 'WeatherApplication', operatingSystem: 'Android, iOS, Windows, macOS',
     inLanguage: lang, image: SITE + '/icons/og-image.jpg', offers: { '@type': 'Offer', price: '0', priceCurrency: 'GEL' } };
-  const lds = [app].concat(extraLd || []);
+  // საიტის სახელი Google-ის შედეგებში („ხუთი ამინდი“ და არა „5amindi.ge“) — მხოლოდ მთავარ გვერდზე იკითხება
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME.ka, alternateName: ['Five Weather', '5amindi', '5amindi.ge'], url: SITE + '/' };
+  const lds = (lang === 'ka' && !id ? [site] : []).concat([app], extraLd || []);
   return `  <meta name="description" content="${esc(desc)}">
   <title>${esc(title)}</title>
   <link rel="canonical" href="${url}">
@@ -364,7 +366,7 @@ function build() {
     urls.map(u => `  <url>\n    <loc>${u.loc}</loc>\n` +
       LANGS.map(l => `    <xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(l, u.id)}"/>`).join('\n') +
       `\n    <changefreq>hourly</changefreq>\n    <priority>${u.id ? '0.8' : '1.0'}</priority>\n  </url>`).join('\n') + '\n</urlset>\n';
-  files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
+  files['robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /template.html\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`;
   return files;
 }
 

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /template.html
+Disallow: /tools/
 
 Sitemap: https://5amindi.ge/sitemap.xml

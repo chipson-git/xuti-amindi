@@ -1186,11 +1186,12 @@
 
   /* ---------- ჩანართები ---------- */
 
-  // რუკა ჩანს მხოლოდ მაშინ, როცა config.js-ში პირდაპირ ჩართულია
-  function mapEnabled() { return (window.APP_CONFIG || {}).mapTab === true; }
+  // ეს ჩანართები ჩანს მხოლოდ მაშინ, როცა config.js-ში პირდაპირ ჩართულია
+  var OPTIONAL_TABS = { map: 'mapTab', game: 'gameTab', date: 'dateTab' };
+  function tabEnabled(name) { return !OPTIONAL_TABS[name] || (window.APP_CONFIG || {})[OPTIONAL_TABS[name]] === true; }
 
   function switchTab(name) {
-    if (name === 'map' && !mapEnabled()) name = 'home';
+    if (!tabEnabled(name)) name = 'home';
     state.tab = name;
     ['home', 'map', 'road', 'records', 'game', 'date', 'accuracy'].forEach(function (n) { $('view-' + n).classList.toggle('hidden', n !== name); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) {
@@ -1404,8 +1405,10 @@
   localizeCityLinks();
   renderThemeButton();
   // რუკის ჩანართი შეიძლება დროებით გამორთული იყოს (config.js)
-  var mapTabBtn = document.querySelector('[data-tab="map"]');
-  if (mapTabBtn) mapTabBtn.classList.toggle('hidden', !mapEnabled());
+  Object.keys(OPTIONAL_TABS).forEach(function (name) {
+    var btn = document.querySelector('[data-tab="' + name + '"]');
+    if (btn) btn.classList.toggle('hidden', !tabEnabled(name));
+  });
   var savedTab = null;
   try { savedTab = sessionStorage.getItem('wx-tab'); } catch (e) { /* */ }
   if (savedTab && savedTab !== 'home' && $('view-' + savedTab)) switchTab(savedTab);
