@@ -594,6 +594,7 @@
     var links = (cfg.donate || []).filter(function (d) { return d && /^https:\/\//.test(d.url); });
     var email = cfg.contactEmail || '';
     $('support-card').classList.toggle('hidden', !links.length && !email);
+    $('h-support').textContent = t(links.length ? 'supportTitle' : 'contactTitle');
     var html = '';
     if (links.length) {
       html += '<p>' + t('supportText') + '</p><div class="support-links">' + links.map(function (d) {
@@ -601,7 +602,7 @@
       }).join('') + '</div>';
     }
     if (email) {
-      html += '<div class="sponsor"><b>' + t('sponsorTitle') + '</b><p class="hint">' + t('sponsorText') + '</p>' +
+      html += '<div class="' + (links.length ? 'sponsor' : '') + '">' + (links.length ? '<b>' + t('contactTitle') + '</b>' : '') + '<p class="hint">' + t('contactText') + '</p>' +
         '<div class="email-row"><a href="mailto:' + esc(email) + '" class="email" id="contact-email">' + esc(email) + '</a>' +
         '<button type="button" class="btn ghost" id="copy-email">' + t('copyEmail') + '</button></div></div>';
     }

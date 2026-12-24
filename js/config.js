@@ -6,7 +6,7 @@ window.APP_CONFIG = {
   // დონაციის ბმულები, მაგ.: { label: 'Bank of Georgia', url: 'https://...' }, { label: 'TBC', url: 'https://...' }
   donate: [],
   // ელფოსტა სპონსორებისთვის და შეტყობინებებისთვის
-  contactEmail: '',
+  contactEmail: 'info@5amindi.ge',
   // საიტის მისამართი — ჩანს გაზიარებულ სურათზე და ტექსტში
   siteUrl: '5amindi.ge',
   // ჩანართები, რომლებიც დროებით შეიძლება დაიმალოს: false = დამალულია
