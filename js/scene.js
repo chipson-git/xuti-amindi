@@ -90,7 +90,7 @@
   /* ---------- ამინდის ანიმაცია ---------- */
 
   var W = 0, H = 0, raf = 0, last = 0, visible = true;
-  var clouds = [], drops = [], stars = [], fogs = [], flash = 0, nextFlash = 0, sprites = {}, fx = {};
+  var clouds = [], drops = [], stars = [], fogs = [], gusts = [], leaves = [], flash = 0, nextFlash = 0, sprites = {}, fx = {};
   var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)');
 
   function seeded(n) { var s = n; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -126,6 +126,54 @@
     return (sprites[key] = c);
   }
 
+  // ქარის ნაკადი: ტალღოვანი ხაზი, ზოგჯერ ხვეულით; ეკრანზე მისი მოძრავი მონაკვეთი ჩანს
+  function newGust(g, first) {
+    var r = Math.random, y = H * (0.2 + r() * 0.62), amp = 5 + r() * 11, ph = r() * 6.28;
+    var curl = r() < 0.55 ? W * (0.35 + r() * 0.4) : -1, R = 9 + r() * 11;
+    g.pts = [];
+    for (var x = -W * 0.15; x < W * 1.15; x += 6) {
+      var yy = y + Math.sin(x / W * 5 + ph) * amp;
+      g.pts.push([x, yy]);
+      if (curl > 0 && x >= curl) {
+        for (var a = 0.35; a < 6.28; a += 0.35) g.pts.push([x + Math.sin(a) * R + a * 1.4, yy - (1 - Math.cos(a)) * R]);
+        curl = -1;
+        x += 9;
+      }
+    }
+    g.tail = 24 + r() * 22;
+    g.w = 1.1 + r() * 1.3;
+    g.v = (42 + (info.wind || 0) * 5) * (0.8 + r() * 0.5);   // წერტილი წამში
+    g.i = first ? r() * g.pts.length : -r() * 60;
+    return g;
+  }
+
+  function drawWind(now, dt) {
+    var col = LIGHT[info.variant] ? '96,122,150' : '255,255,255', top = fx.night ? 0.38 : 0.7;
+    gusts.forEach(function (g) {
+      g.i += g.v * dt;
+      if (g.i - g.tail > g.pts.length) newGust(g);
+      var from = Math.max(1, Math.floor(g.i - g.tail)), to = Math.min(g.pts.length - 1, Math.floor(g.i));
+      for (var k = from; k <= to; k++) {
+        var f = (k - (g.i - g.tail)) / g.tail;               // 0 — კუდი, 1 — თავი
+        ctx.strokeStyle = 'rgba(' + col + ',' + (top * Math.sin(Math.min(1, Math.max(0, f)) * 3.1416)).toFixed(3) + ')';
+        ctx.lineWidth = g.w;
+        ctx.beginPath(); ctx.moveTo(g.pts[k - 1][0], g.pts[k - 1][1]); ctx.lineTo(g.pts[k][0], g.pts[k][1]); ctx.stroke();
+      }
+    });
+    leaves.forEach(function (l) {
+      l.x += (70 + (info.wind || 0) * 13) * l.z * dt;
+      l.y += (10 + Math.sin(now / 420 + l.p) * 34) * dt;
+      if (l.x > W + 20) { l.x = -20 - Math.random() * W * 0.5; l.y = H * (0.25 + Math.random() * 0.5); }
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      ctx.rotate(now / 260 * l.z + l.p);
+      ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(now / 330 + l.p)));
+      ctx.fillStyle = l.c;
+      ctx.beginPath(); ctx.moveTo(-5 * l.z, 0); ctx.quadraticCurveTo(0, -4.4 * l.z, 5 * l.z, 0); ctx.quadraticCurveTo(0, 4.4 * l.z, -5 * l.z, 0); ctx.fill();
+      ctx.restore();
+    });
+  }
+
   function build() {
     var r = seeded(42), cond = info.cond, night = info.phase === 'night';
     var wet = /rain$|^thunder$/.test(cond || ''), snow = cond === 'snow' || cond === 'sleet';
@@ -147,6 +195,17 @@
     if (night && (cond === 'clear' || cond === 'partly')) for (i = 0; i < 46; i++) stars.push({ x: r(), y: r() * 0.42, r: 0.4 + r() * 0.8, p: r() * 6.28 });
     fogs = [];
     if (cond === 'fog') for (i = 0; i < 9; i++) fogs.push({ x: r() * W, y: H * (0.38 + r() * 0.5), r: W * (0.3 + r() * 0.25), v: 5 + r() * 7 });
+    // ქარი ჩანს 7 მ/წ-დან და ძლიერდება სიჩქარესთან ერთად; ფოთლები — მხოლოდ მშრალ, უყინვო ამინდში
+    var windy = Math.max(0, (info.wind || 0) - 6);
+    gusts = []; leaves = [];
+    if (windy >= 1) {
+      for (i = 0; i < Math.min(9, 3 + Math.round(windy * 0.5)); i++) gusts.push(newGust({}, true));
+      if (!wet && !snow && !(info.temp <= 2)) {
+        for (i = 0; i < Math.min(12, 3 + Math.round(windy * 0.7)); i++) {
+          leaves.push({ x: r() * W, y: H * (0.25 + r() * 0.5), z: 0.7 + r() * 0.6, p: r() * 6.28, c: ['#7d9a3c', '#b98a2f', '#5f8a3f', '#c26a33'][i % 4] });
+        }
+      }
+    }
     fx = { night: night, wet: wet, glow: !night && (cond === 'clear' || cond === 'partly'), moon: night && (cond === 'clear' || cond === 'partly') };
     flash = 0;
     nextFlash = 2500;
@@ -209,8 +268,10 @@
         ctx.fillStyle = g; ctx.fillRect(-f.r, -f.r, f.r * 2, f.r * 2); ctx.restore();
       });
     }
-    var light = !fx.night && LIGHT[info.variant];
+    ctx.lineCap = 'butt';          // მრგვალი ბოლოები გამჭვირვალე მონაკვეთებს წერტილებად აქცევს
+    if (gusts.length) drawWind(now, dt);
     ctx.lineCap = 'round';
+    var light = !fx.night && LIGHT[info.variant];
     drops.forEach(function (d) {
       var fall = d.flake ? 0.11 * d.z : 1.5 * d.z;
       d.y += fall * dt;
