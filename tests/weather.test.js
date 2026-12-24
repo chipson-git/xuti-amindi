@@ -490,3 +490,26 @@ run('კონფიდენციალურობის გვერდი �
   });
   assert.ok(files['en/batumi/index.html'].includes('href="/en/privacy/"'));
 });
+
+run('სცენა: სწორი სურათი ამინდისა და დღის დროის მიხედვით', () => {
+  const fs = require('fs'), path = require('path');
+  const S = require('../js/scene.js');
+  const v = (phase, cond, temp, wind, snowCover) => S.variantFor({ phase, cond, temp, wind, snowCover });
+  assert.strictEqual(v('day', 'clear', 20, 2), 'day');
+  assert.strictEqual(v('golden', 'partly', 20, 2), 'golden');
+  assert.strictEqual(v('golden', 'cloudy', 20, 2), 'day');
+  assert.strictEqual(v('night', 'clear', -5, 12), 'night');
+  assert.strictEqual(v('day', 'lightrain', 8, 2), 'rain');
+  assert.strictEqual(v('night', 'thunder', 18, 2), 'rain-night');
+  assert.strictEqual(v('day', 'snow', 0, 2), 'snow');
+  assert.strictEqual(v('night', 'clear', -3, 2, true), 'snow-night');
+  assert.strictEqual(v('day', 'clear', -4, 2), 'frost');
+  assert.strictEqual(v('day', 'partly', 12, 13), 'wind');
+  assert.strictEqual(v('day', undefined, undefined, undefined), 'day');
+  const H = 3600000, sun = { sunrise: 6 * H, sunset: 20 * H };
+  assert.deepStrictEqual([3, 6.2, 12, 19.7, 20.1, 21].map(h => S.phaseOf(h * H, sun)), ['night', 'golden', 'day', 'golden', 'golden', 'night']);
+  assert.strictEqual(S.placeFor({ lat: 41.6941, lon: 44.8337 }), 'tbilisi');
+  assert.strictEqual(S.placeFor({ lat: 41.5495, lon: 44.9932 }), null);   // რუსთავი
+  assert.strictEqual(S.placeFor({ lat: 41.8451, lon: 44.7188 }), null);   // მცხეთა
+  S.PLACES.forEach(p => S.VARIANTS.forEach(x => assert.ok(fs.existsSync(path.join(__dirname, '../img/scenes', p.id + '-' + x + '.webp')), p.id + x)));
+});

@@ -17,6 +17,7 @@ var SHELL = [
   'js/insights.js',
   'js/game.js',
   'js/astro.js',
+  'js/scene.js',
   'js/chart.js',
   'js/map.js',
   'js/share.js',

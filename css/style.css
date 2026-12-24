@@ -525,3 +525,41 @@ table.climate tr.hl td { background: var(--accent-soft); }
 .legal ul { padding-left: 20px; }
 .legal li { margin-bottom: 4px; }
 .legal-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: .9rem; }
+
+/* ---------- ქალაქის 3D სცენა ---------- */
+.stage.has-scene {
+  position: relative; margin: -16px -16px 0; padding: 14px 16px; overflow: hidden; isolation: isolate;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  aspect-ratio: 1125 / 1660; max-height: 640px; width: calc(100% + 32px);
+  background-size: 50.1% 100%; background-position: 0 0, 100% 0; background-repeat: no-repeat;
+  color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, .35);
+}
+.stage.scene-light { color: #1b2733; text-shadow: 0 1px 8px rgba(255, 255, 255, .7); }
+.scene-bg { position: absolute; inset: 0; z-index: -1; }
+.scene-imgs img {
+  position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1125 / 1660; transform: translateX(-50%);
+  opacity: 0; transition: opacity .8s;
+}
+.scene-imgs img.on { opacity: 1; }
+.scene-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.has-scene .hint, .has-scene .now-cond, .has-scene .now-feels { color: inherit; }
+.has-scene .hint { opacity: .9; margin-top: 0; }
+.has-scene .icon-btn, .has-scene .star {
+  width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .2); color: inherit; font-size: 1.15rem; text-shadow: none;
+}
+.scene-light .icon-btn, .scene-light .star { background: rgba(255, 255, 255, .6); border-color: rgba(27, 39, 51, .12); }
+.has-scene .hero-actions { gap: 8px; }
+.has-scene .now { justify-content: center; text-align: center; margin-top: -34px; }
+.has-scene .now-icon { display: none; }
+.has-scene .now-temp { font-size: 3.6rem; letter-spacing: -.02em; }
+.has-scene .now-cond { font-size: 1.05rem; font-weight: 600; margin-top: 2px; }
+.has-scene .now-feels { font-size: .84rem; line-height: 1.3; }
+.has-scene ~ #hero { grid-template-columns: 1fr; min-height: 150px; }
+.has-scene ~ #hero .now-side { justify-self: start; text-align: left; }
+@media (min-width: 600px) {
+  .stage.has-scene { aspect-ratio: auto; height: 640px; }
+  .scene-imgs img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .scene-imgs img { transition: none; } }
+.has-scene #place-meta { display: none; }   /* ვიწრო ეკრანზე ტემპერატურას ეჯახება */

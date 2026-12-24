@@ -373,9 +373,27 @@
 
   function historyToday() { return historyFor(W.dateKey(Date.now(), state.loc.tz)); }
 
+  // ქალაქის 3D სცენა (js/scene.js): აბრუნებს true-ს, თუ ამ ადგილს სცენა აქვს
+  function renderScene(cur) {
+    var place = window.Scene ? window.Scene.placeFor(state.loc) : null;
+    var now = Date.now();
+    var det = state.extra.details && state.extra.details.data;
+    var day = W.dateKey(now, state.loc.tz), prev = W.dateKey(now - 24 * 3600000, state.loc.tz);
+    // თოვლი ჯერ კიდევ დევს: გუშინ ან დღეს მოვიდა და არ დნება
+    var fresh = det ? det.daily.reduce(function (s, d) { return s + (d.date === prev || (d.date === day && cur && cur.cond === 'snow') ? d.snowfall || 0 : 0); }, 0) : 0;
+    if (window.Scene) window.Scene.show($('stage'), {
+      place: place, cond: cur && cur.cond, temp: cur && cur.temp, wind: cur && cur.wind,
+      phase: window.Scene.phaseOf(now, A.sunTimes(day, state.loc.lat, state.loc.lon)),
+      snowCover: fresh >= 1 && cur && cur.temp <= 2, moon: A.moonPhase(now).fraction
+    });
+    return !!place;
+  }
+
   function renderHero(c) {
     var el = $('hero');
     var cur = c.current;
+    var scene = renderScene(cur && cur.temp != null ? cur : null);
+    if (!scene || !cur || cur.temp == null) $('stage-now').innerHTML = '';
     var loading = activeSources().some(function (s) { return state.results[s.id] && state.results[s.id].status === 'loading'; });
     if (!cur || cur.temp == null) {
       el.innerHTML = '<p class="hint">' + (loading ? t('loadingForecasts') : t('noData')) + '</p>';
@@ -388,7 +406,7 @@
     var dyTxt = dy == null ? '' : Math.abs(dy) < 1 ? t('sameAsYesterday') :
       dy > 0 ? t('warmerThanYesterday', { d: I.tempDelta(dy) }) : t('colderThanYesterday', { d: I.tempDelta(dy) });
     var norm = historyToday();
-    el.innerHTML =
+    var nowHtml =
       '<div class="now">' +
         '<div class="now-icon" aria-hidden="true">' + condIcon(cur.cond, isNight(Date.now())) + '</div>' +
         '<div>' +
@@ -396,7 +414,9 @@
           '<div class="now-cond">' + condName(cur.cond, isNight(Date.now())) + '</div>' +
           (feels != null ? '<div class="now-feels">' + t('feels', { t: I.temp(feels) }) + '</div>' : '') +
         '</div>' +
-      '</div>' +
+      '</div>';
+    if (scene) $('stage-now').innerHTML = nowHtml;
+    el.innerHTML = (scene ? '' : nowHtml) +
       '<div class="now-side">' +
         agreeBadge(cur.agreement) +
         '<p class="hint">' + t('sources', { n: cur.sources }) +
