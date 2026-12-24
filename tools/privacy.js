@@ -6,7 +6,7 @@ const a = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text
 const L = {
   om: a('https://open-meteo.com/en/terms', 'Open-Meteo'),
   met: a('https://www.met.no/en/About-us/privacy', 'MET Norway (yr.no)'),
-  bdc: a('https://www.bigdatacloud.com/privacy-policy', 'BigDataCloud'),
+  bdc: a('https://www.bigdatacloud.com/privacy-and-cookie-policy', 'BigDataCloud'),
   gh: a('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'GitHub Pages'),
   cf: a('https://www.cloudflare.com/privacypolicy/', 'Cloudflare')
 };
@@ -22,7 +22,7 @@ module.exports = {
       ['ვინ ვართ', [`„ხუთი ამინდი“ (5amindi.ge) ამინდის უფასო ვებ აპია. კონფიდენციალურობის საკითხებზე მოგვწერე: ${mail}.`]],
       ['მდებარეობა', ['აპი მდებარეობას მხოლოდ მაშინ იყენებს, როცა 📍 ღილაკს დააჭერ და ბრაუზერში ნებართვას მისცემ. კოორდინატს ~100 მეტრამდე ვამრგვალებთ და მხოლოდ ამინდისა და ადგილის სახელის მისაღებად ვიყენებთ. ფონურად მდებარეობას არ ვადევნებთ თვალს.', 'ამის ნაცვლად შეგიძლია ქალაქი სახელით მოძებნო. ნებართვას ნებისმიერ დროს გააუქმებ ბრაუზერის პარამეტრებიდან.']],
       ['რა ინახება შენს მოწყობილობაზე', ['ბრაუზერის მეხსიერებაში ინახება: არჩეული ადგილი, ფავორიტები, პარამეტრები (ენა, ერთეულები, თემა), ბოლო პროგნოზები ოფლაინ სანახავად, yr.no-ს სიზუსტის ჩანაწერები და უკვე ნაჩვენები შეტყობინებების სია.', 'ამ ჩანაწერებს ჩვენ ვერ ვხედავთ. მათ წასაშლელად ბრაუზერის პარამეტრებში გაასუფთავე 5amindi.ge-ს მონაცემები.']],
-      ['ვის ეგზავნება მონაცემი', ['პროგნოზის მისაღებად შენი ბრაუზერი პირდაპირ უკავშირდება ქვემოთ ჩამოთვლილ სერვისებს. როგორც ნებისმიერი საიტის გახსნისას, ისინი შენს IP მისამართს ხედავენ.', [
+      ['ვის ეგზავნება მონაცემი', ['პროგნოზის მისაღებად შენი ბრაუზერი პირდაპირ უკავშირდება ქვემოთ ჩამოთვლილ სერვისებს. როგორც ნებისმიერი საიტის გახსნისას, ისინი შენს IP მისამართს ხედავენ და უსაფრთხოებისთვის შეიძლება დროებით შეინახონ (Open-Meteo და MET Norway — 90 დღემდე).', [
         `${L.om} — ადგილის კოორდინატი და საძიებო სიტყვა: პროგნოზი, ჰაერის ხარისხი, ისტორია, ქალაქის ძებნა.`,
         `${L.met} — ადგილის კოორდინატი: პროგნოზი.`,
         `${L.bdc} — კოორდინატი, მხოლოდ 📍 ღილაკის გამოყენებისას: ადგილის სახელი.`,
@@ -46,7 +46,7 @@ module.exports = {
       ['Who we are', [`Five Weather (5amindi.ge) is a free weather web app from Georgia. For privacy questions, write to ${mail}.`]],
       ['Location', ['The app uses your location only when you tap the 📍 button and allow it in your browser. We round the coordinates to about 100 metres and use them only to get the weather and the name of the place. We do not track your location in the background.', 'You can search for a city by name instead, and you can withdraw the permission in your browser settings at any time.']],
       ['What is kept on your device', ['Your browser stores the selected place, favorites, settings (language, units, theme), recent forecasts for offline use, yr.no accuracy records and a list of notifications already shown.', 'We cannot see these records. To delete them, clear the data for 5amindi.ge in your browser settings.']],
-      ['Who receives data', ['To get forecasts, your browser connects directly to the services below. As with any website, they can see your IP address.', [
+      ['Who receives data', ['To get forecasts, your browser connects directly to the services below. As with any website, they can see your IP address and may keep it for a time for security (Open-Meteo and MET Norway: up to 90 days).', [
         `${L.om} — the coordinates of the place and your search text: forecasts, air quality, history, city search.`,
         `${L.met} — the coordinates of the place: forecasts.`,
         `${L.bdc} — coordinates, only when you use the 📍 button: the name of the place.`,
@@ -70,7 +70,7 @@ module.exports = {
       ['Кто мы', [`«Пять погод» (5amindi.ge) — бесплатное погодное веб-приложение из Грузии. По вопросам конфиденциальности пишите: ${mail}.`]],
       ['Местоположение', ['Приложение использует местоположение, только когда вы нажимаете кнопку 📍 и даёте разрешение в браузере. Мы округляем координаты примерно до 100 метров и используем их только для получения погоды и названия места. В фоне местоположение не отслеживается.', 'Вместо этого можно найти город по названию. Разрешение можно отозвать в настройках браузера в любой момент.']],
       ['Что хранится на вашем устройстве', ['Браузер хранит выбранное место, избранное, настройки (язык, единицы, тема), последние прогнозы для работы без интернета, записи о точности yr.no и список уже показанных уведомлений.', 'Мы не видим эти записи. Чтобы удалить их, очистите данные сайта 5amindi.ge в настройках браузера.']],
-      ['Кому передаются данные', ['Чтобы получить прогноз, ваш браузер напрямую обращается к перечисленным ниже сервисам. Как и любой сайт, они видят ваш IP-адрес.', [
+      ['Кому передаются данные', ['Чтобы получить прогноз, ваш браузер напрямую обращается к перечисленным ниже сервисам. Как и любой сайт, они видят ваш IP-адрес и могут временно хранить его в целях безопасности (Open-Meteo и MET Norway — до 90 дней).', [
         `${L.om} — координаты места и текст поиска: прогноз, качество воздуха, история, поиск города.`,
         `${L.met} — координаты места: прогноз.`,
         `${L.bdc} — координаты, только при нажатии кнопки 📍: название места.`,
