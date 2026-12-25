@@ -8,19 +8,35 @@
 
   var MIN = 60000;
   // r — რამდენი გრადუსის რადიუსში ითვლება ადგილი ამ ქალაქად (0.12° ≈ 10–13 კმ)
-  var PLACES = [{ id: 'tbilisi', lat: 41.7151, lon: 44.8271, r: 0.12 }];
+  var PLACES = [
+    { id: 'tbilisi', lat: 41.7151, lon: 44.8271, r: 0.12 },
+    { id: 'mestia', lat: 43.0453, lon: 42.7297, r: 0.07 }
+  ];
 
-  // სურათის მარცხენა და მარჯვენა კიდის ფერები ზემოდან ქვემოთ — ფართო ეკრანზე ფონს აგრძელებს
+  // სურათის მარცხენა და მარჯვენა კიდის ფერები ზემოდან ქვემოთ — ფართო ეკრანზე ფონს აგრძელებს (tools/scenes.py)
   var EDGES = {
-    'day': ['#d3dce5 #d2dbe4 #d8dfe5 #dce4e8 #dce4e7 #d6dde5 #d2dae1', '#d2dde3 #d1dae1 #d7dee5 #dbe3e7 #d8e2e5 #d5dce4 #d1dae1'],
-    'night': ['#0c141f #0d161f #131c2b #142030 #141f30 #101a26 #0f1521', '#0f1722 #0f1522 #151d2c #152233 #152131 #141c27 #101823'],
-    'golden': ['#717888 #938992 #b39593 #f3d1ac #f6d4ae #e9c39e #e1ba9d', '#677790 #778294 #a8959a #d1afa5 #d2ae9f #cfab9d #c8a89d'],
-    'rain': ['#687989 #738593 #8899a3 #92a2af #95a3ad #7f919d #778997', '#68798a #738694 #8797a4 #92a2ae #93a1ac #80909d #768896'],
-    'rain-night': ['#0b131f #0c141f #131a2a #161f30 #121e2f #101823 #0d1520', '#0e1621 #0e1621 #131a2a #172131 #142131 #121a27 #0e1420'],
-    'snow': ['#d3dce3 #d2dce5 #dadfe5 #dee4e9 #dde7e9 #d6dde5 #d4dbe3', '#d2dbe2 #d2dce3 #d7dde8 #dbe3e8 #dae4e6 #d5dce5 #d2dbe2'],
-    'snow-night': ['#0b131e #0d1321 #131c2d #172435 #182535 #131c2b #0f1722', '#0d131f #0f1621 #151f2f #192438 #192535 #151d2f #111924'],
-    'frost': ['#c7d9e7 #c9dbe9 #d3e0e9 #d8e5ed #d7e4ec #cbdce6 #c9d9e6', '#c6d8e6 #c7d9e7 #d2dfe8 #d6e3eb #d4e3ea #cbdce6 #c8dae6'],
-    'wind': ['#788b99 #8295a3 #96a7b1 #a1b3ba #a1b3ba #8ea0ac #8597a3', '#778a98 #8496a4 #96a7b1 #a2b2bc #a1b2b9 #8fa0ad #8698a5']
+    tbilisi: {
+      'day': ['#d3dce5 #d2dbe4 #d8dfe5 #dce4e8 #dce4e7 #d6dde5 #d2dae1', '#d2dde3 #d1dae1 #d7dee5 #dbe3e7 #d8e2e5 #d5dce4 #d1dae1'],
+      'night': ['#0c141f #0d161f #131c2b #142030 #141f30 #101a26 #0f1521', '#0f1722 #0f1522 #151d2c #152233 #152131 #141c27 #101823'],
+      'golden': ['#717888 #938992 #b39593 #f3d1ac #f6d4ae #e9c39e #e1ba9d', '#677790 #778294 #a8959a #d1afa5 #d2ae9f #cfab9d #c8a89d'],
+      'rain': ['#687989 #738593 #8899a3 #92a2af #95a3ad #7f919d #778997', '#68798a #738694 #8797a4 #92a2ae #93a1ac #80909d #768896'],
+      'rain-night': ['#0b131f #0c141f #131a2a #161f30 #121e2f #101823 #0d1520', '#0e1621 #0e1621 #131a2a #172131 #142131 #121a27 #0e1420'],
+      'snow': ['#d3dce3 #d2dce5 #dadfe5 #dee4e9 #dde7e9 #d6dde5 #d4dbe3', '#d2dbe2 #d2dce3 #d7dde8 #dbe3e8 #dae4e6 #d5dce5 #d2dbe2'],
+      'snow-night': ['#0b131e #0d1321 #131c2d #172435 #182535 #131c2b #0f1722', '#0d131f #0f1621 #151f2f #192438 #192535 #151d2f #111924'],
+      'frost': ['#c7d9e7 #c9dbe9 #d3e0e9 #d8e5ed #d7e4ec #cbdce6 #c9d9e6', '#c6d8e6 #c7d9e7 #d2dfe8 #d6e3eb #d4e3ea #cbdce6 #c8dae6'],
+      'wind': ['#788b99 #8295a3 #96a7b1 #a1b3ba #a1b3ba #8ea0ac #8597a3', '#778a98 #8496a4 #96a7b1 #a2b2bc #a1b2b9 #8fa0ad #8698a5']
+    },
+    mestia: {
+      'day': ['#d3dce3 #d4dde4 #dbe0e6 #dfe4e9 #dde5e8 #d6dde5 #d4dde4', '#d3dce3 #d3dce3 #d8dfe8 #dde4e8 #d6dde2 #d6dde6 #d2dbe2'],
+      'night': ['#0e1621 #0f1724 #121e2e #162133 #162133 #121b2a #0e1623', '#101823 #111924 #131f2f #192436 #172333 #131c2b #111924'],
+      'golden': ['#82899c #a7939a #cba397 #e7be9e #ebc6a2 #e9be9b #e5b996', '#70819b #7a889e #a6949f #caa39d #cba59a #cfa495 #cca093'],
+      'rain': ['#697782 #707d88 #808d96 #8a97a0 #89969f #798790 #728089', '#6a7581 #707d89 #808d96 #89969f #85929b #7a8790 #74828b'],
+      'rain-night': ['#0d1522 #0e1623 #111d2d #152032 #142131 #101928 #0e1621', '#0f1822 #101825 #131f2f #172233 #162231 #121a29 #111723'],
+      'snow': ['#cddae2 #cddae3 #d5dee7 #d8e1e9 #d8e1e8 #cfdce4 #d0d9e2', '#ccd9e1 #cddae2 #d4dde6 #d7e1e9 #d3dce3 #cedbe4 #cfd9e2'],
+      'snow-night': ['#0d1520 #0e1623 #131f2f #182334 #172033 #111d2b #111926', '#101923 #111823 #142030 #192436 #182535 #131f2d #131b27'],
+      'frost': ['#d3e0e9 #d2deea #dae4ed #dfe9f2 #dde7f1 #d5e2eb #d2dfe8', '#d1ddea #d2deea #dae3ec #dee7f1 #d9e3ec #d5e2eb #d2dfe8'],
+      'wind': ['#8193a1 #80909f #8a9aaa #91a3b1 #90a2b1 #889aa8 #8595a4', '#8191a0 #8090a0 #8a9aa9 #91a3b1 #8ea0ae #889aa8 #8494a4']
+    }
   };
   var EDGE_STOPS = [0, 20, 40, 60, 67, 92, 100];
   // ამ ფონებზე ტექსტი მუქია, დანარჩენზე — თეთრი
@@ -53,7 +69,7 @@
     return i.phase === 'golden' && i.cond !== 'cloudy' && i.cond !== 'fog' ? 'golden' : 'day';
   }
 
-  var api = { placeFor: placeFor, phaseOf: phaseOf, variantFor: variantFor, VARIANTS: Object.keys(EDGES), PLACES: PLACES };
+  var api = { placeFor: placeFor, phaseOf: phaseOf, variantFor: variantFor, VARIANTS: Object.keys(EDGES.tbilisi), EDGES: EDGES, PLACES: PLACES };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---------- სურათი ---------- */
@@ -82,7 +98,7 @@
     };
     img.onerror = function () { if (key === current) current = ''; };
     img.src = 'img/scenes/' + key + '.webp';
-    var e = EDGES[variant];
+    var e = EDGES[place][variant];
     stage.style.backgroundImage = sideGradient(e[0]) + ',' + sideGradient(e[1]);
     stage.classList.toggle('scene-light', !!LIGHT[variant]);
   }

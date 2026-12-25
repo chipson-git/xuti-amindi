@@ -511,5 +511,7 @@ run('სცენა: სწორი სურათი ამინდის�
   assert.strictEqual(S.placeFor({ lat: 41.6941, lon: 44.8337 }), 'tbilisi');
   assert.strictEqual(S.placeFor({ lat: 41.5495, lon: 44.9932 }), null);   // რუსთავი
   assert.strictEqual(S.placeFor({ lat: 41.8451, lon: 44.7188 }), null);   // მცხეთა
-  S.PLACES.forEach(p => S.VARIANTS.forEach(x => assert.ok(fs.existsSync(path.join(__dirname, '../img/scenes', p.id + '-' + x + '.webp')), p.id + x)));
+  assert.strictEqual(S.placeFor({ lat: 43.0453, lon: 42.7297 }), 'mestia');
+  assert.strictEqual(S.placeFor({ lat: 42.9167, lon: 43.0139 }), null);   // უშგული
+  S.PLACES.forEach(p => S.VARIANTS.forEach(x => assert.ok(S.EDGES[p.id][x].length === 2 && fs.existsSync(path.join(__dirname, '../img/scenes', p.id + '-' + x + '.webp')), p.id + x)));
 });
