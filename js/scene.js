@@ -10,7 +10,8 @@
   // r — რამდენი გრადუსის რადიუსში ითვლება ადგილი ამ ქალაქად (0.12° ≈ 10–13 კმ)
   var PLACES = [
     { id: 'tbilisi', lat: 41.7151, lon: 44.8271, r: 0.12 },
-    { id: 'mestia', lat: 43.0453, lon: 42.7297, r: 0.07 }
+    { id: 'mestia', lat: 43.0453, lon: 42.7297, r: 0.07 },
+    { id: 'batumi', lat: 41.6168, lon: 41.6367, r: 0.06 }
   ];
 
   // სურათის მარცხენა და მარჯვენა კიდის ფერები ზემოდან ქვემოთ — ფართო ეკრანზე ფონს აგრძელებს (tools/scenes.py)
@@ -36,6 +37,17 @@
       'snow-night': ['#0d1520 #0e1623 #131f2f #182334 #172033 #111d2b #111926', '#101923 #111823 #142030 #192436 #182535 #131f2d #131b27'],
       'frost': ['#d3e0e9 #d2deea #dae4ed #dfe9f2 #dde7f1 #d5e2eb #d2dfe8', '#d1ddea #d2deea #dae3ec #dee7f1 #d9e3ec #d5e2eb #d2dfe8'],
       'wind': ['#8193a1 #80909f #8a9aaa #91a3b1 #90a2b1 #889aa8 #8595a4', '#8191a0 #8090a0 #8a9aa9 #91a3b1 #8ea0ae #889aa8 #8494a4']
+    },
+    batumi: {
+      'day': ['#d3dce3 #d3dce3 #d8dfe6 #dee4ea #dce4e7 #d7dde4 #d3dce3', '#d2dbe2 #d2dbe2 #d7dee6 #dce2e7 #dbe2e5 #d5dde4 #d2dbe2'],
+      'night': ['#0f1724 #0f1925 #121e2e #152535 #152434 #101c2a #0e1824', '#101823 #111924 #131f2f #172737 #172737 #111e2b #121a27'],
+      'golden': ['#8a97a8 #aca2aa #dab2a6 #f0c2a1 #f2c29e #f6b891 #f8b38f', '#758aa5 #9495a8 #c7a5a4 #e6af9b #ad8a8c #ecad91 #f0ab8c'],
+      'rain': ['#667886 #728490 #8b99a2 #98a5ad #96a3ac #828f98 #768693', '#667886 #738492 #8999a4 #97a4ad #95a4ab #818f98 #758592'],
+      'rain-night': ['#0f1724 #0f1724 #111d2d #142333 #122232 #0e1c29 #0f1722', '#0f1722 #101823 #121e2e #152535 #142535 #121b2a #111924'],
+      'snow': ['#d4dde4 #d4dde4 #d9e0e8 #dfe5eb #dde4e7 #d5dee5 #d3dce3', '#d3dce3 #d3dce3 #d8dfe7 #dce4e8 #dbe3e6 #d4dde4 #d2dbe4'],
+      'snow-night': ['#0e1621 #0e1623 #121e2e #162133 #142132 #0f1b29 #0f1724', '#111723 #111925 #142030 #182335 #182435 #101c2c #101825'],
+      'frost': ['#c5d7e5 #c6d8e6 #d1dde9 #d6e4eb #d5e2eb #cdd9e5 #c6d7e4', '#c5d7e5 #c4d6e2 #d1dee7 #d5e2ea #d3e2e9 #cdd9e4 #c6d6e3'],
+      'wind': ['#748595 #7a8b9a #8ea0ae #9aabb5 #9aabb5 #8798a4 #7d8e9e', '#738695 #7b8c9c #8ea0ae #9bacb6 #97a9b3 #8798a5 #7d8f9e']
     }
   };
   var EDGE_STOPS = [0, 20, 40, 60, 67, 92, 100];
